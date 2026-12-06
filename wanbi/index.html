@@ -315,6 +315,96 @@
       .chat-avatar { width: 44px; height: 44px; }
     }
 
+
+    .composer { flex-wrap: wrap; }
+    .composer-actions {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+    .btn-mic {
+      width: 56px;
+      min-width: 56px;
+      min-height: 56px;
+      padding: 0;
+      background: #fff;
+      color: var(--lin);
+      border: 2px solid var(--lin);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      font-weight: 700;
+      font-size: 12px;
+      line-height: 1.1;
+    }
+    .btn-mic svg { width: 22px; height: 22px; fill: currentColor; display: block; }
+    .body-qin .btn-mic { color: var(--qin); border-color: var(--qin); }
+    .btn-mic:hover { background: var(--lin-soft); }
+    .body-qin .btn-mic:hover { background: var(--qin-soft); }
+    .btn-mic.listening {
+      background: #8A5A10;
+      border-color: #8A5A10;
+      color: #fff;
+      animation: mic-pulse 1.2s ease-in-out infinite;
+    }
+    .btn-mic:disabled {
+      background: #F3EEE4;
+      color: #9AA7AB;
+      border-color: var(--line);
+      cursor: not-allowed;
+      animation: none;
+    }
+    @keyframes mic-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(138, 90, 16, 0.35); }
+      50% { box-shadow: 0 0 0 7px rgba(138, 90, 16, 0); }
+    }
+    .voice-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      margin: -2px 0 12px;
+    }
+    .lang-switch {
+      display: inline-flex;
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .lang-switch button {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      padding: 8px 16px;
+      min-height: 44px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .lang-switch button[aria-pressed="true"] {
+      background: var(--lin);
+      color: #fff;
+    }
+    .body-qin .lang-switch button[aria-pressed="true"] {
+      background: var(--qin);
+    }
+    .voice-status {
+      font-size: 16px;
+      color: var(--muted);
+      font-weight: 700;
+      min-height: 1.4em;
+    }
+    .voice-status.listening { color: #8A5A10; }
+    @media (max-width: 640px) {
+      .composer-actions { width: 100%; }
+      .composer-actions .btn { flex: 1; }
+      .btn-mic { min-width: 64px; }
+    }
+
   </style>
 </head>
 <body>
@@ -334,7 +424,7 @@
       <ol>
         <li>每組共用一部平板或電腦，用瀏覽器開啟本檔案即可，無須上網，也無須登入。</li>
         <li>請先在工作紙上寫好初步推論，再開始對話。</li>
-        <li>選一位人物（藺相如或秦王），點建議問題或自己輸入，問 1 至 2 題（約 2 分鐘）。</li>
+        <li>選一位人物（藺相如或秦王），點建議問題、打字或按「語音」說話輸入，問 1 至 2 題（約 2 分鐘）。語音輸入需允許使用麥克風，並連上網路；建議使用 Chrome。打字提問即使不上網也可以。</li>
         <li>按「進入檢證」，判斷人物的說話是否符合課文，標示證據屬於言語、行為或心理，並寫下小組結論（約 1.5 分鐘）。</li>
         <li>人物只根據劇本第一、二幕作答。若回覆不合理，或課文沒有這些情節，要用課文證據指出來。</li>
       </ol>
@@ -369,8 +459,21 @@
       <form class="composer" id="ask-form">
         <label class="hidden" for="q-input">輸入問題</label>
         <textarea id="q-input" rows="2" placeholder="也可自己輸入問題，例如：你當時心裏在想甚麼？" maxlength="120"></textarea>
-        <button type="submit" class="btn" id="btn-ask">提問</button>
+        <div class="composer-actions">
+          <button type="button" class="btn-mic" id="btn-mic" aria-pressed="false" aria-label="語音輸入" title="語音輸入">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+            <span class="mic-label">語音</span>
+          </button>
+          <button type="submit" class="btn" id="btn-ask">提問</button>
+        </div>
       </form>
+      <div class="voice-bar no-print" id="voice-bar">
+        <div class="lang-switch" role="group" aria-label="語音辨識語言">
+          <button type="button" id="lang-yue" aria-pressed="true" data-lang="zh-HK">廣東話</button>
+          <button type="button" id="lang-cmn" aria-pressed="false" data-lang="zh-TW">普通話</button>
+        </div>
+        <p class="voice-status" id="voice-status">可按「語音」說話輸入，檢查文字後再按「提問」。</p>
+      </div>
       <div class="row-actions">
         <button type="button" class="btn" id="btn-verify">進入檢證</button>
         <button type="button" class="btn-ghost" id="btn-reset-chat">清空對話</button>
@@ -1022,6 +1125,137 @@
   var log = document.getElementById("log");
   var chatWho = document.getElementById("chat-who");
   var qInput = document.getElementById("q-input");
+
+  var btnMic = document.getElementById("btn-mic");
+  var voiceStatus = document.getElementById("voice-status");
+  var langYue = document.getElementById("lang-yue");
+  var langCmn = document.getElementById("lang-cmn");
+  var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var speechLang = "zh-HK";
+  var recognition = null;
+  var listening = false;
+  var speechBase = "";
+
+  function setVoiceStatus(text, kind) {
+    if (!voiceStatus) return;
+    voiceStatus.textContent = text;
+    voiceStatus.classList.toggle("listening", kind === "listening");
+  }
+
+  function setMicListening(on) {
+    listening = !!on;
+    if (!btnMic) return;
+    btnMic.classList.toggle("listening", listening);
+    btnMic.setAttribute("aria-pressed", listening ? "true" : "false");
+    btnMic.setAttribute("aria-label", listening ? "停止語音輸入" : "語音輸入");
+    var lab = btnMic.querySelector(".mic-label");
+    if (lab) lab.textContent = listening ? "停止" : "語音";
+  }
+
+  function stopListening() {
+    if (recognition) {
+      try { recognition.onend = null; recognition.stop(); } catch (err) {}
+      recognition = null;
+    }
+    if (listening) setMicListening(false);
+  }
+
+  function fillFromSpeech(transcript, isFinal) {
+    var t = String(transcript || "").trim();
+    var combined = speechBase ? (t ? speechBase + " " + t : speechBase) : t;
+    if (combined.length > 120) combined = combined.slice(0, 120);
+    qInput.value = combined;
+    if (isFinal) {
+      setVoiceStatus("已填入提問欄，請檢查或修改後，再按「提問」。", "");
+    }
+  }
+
+  function startListening() {
+    if (!SpeechRecognitionCtor || !btnMic || btnMic.disabled) return;
+    stopListening();
+    speechBase = String(qInput.value || "").replace(/\s+$/, "");
+    var rec = new SpeechRecognitionCtor();
+    recognition = rec;
+    rec.lang = speechLang;
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    rec.onstart = function () {
+      setMicListening(true);
+      setVoiceStatus("正在聽…說完後請檢查文字，再按「提問」。", "listening");
+    };
+    rec.onresult = function (ev) {
+      var parts = [];
+      var finalText = "";
+      var hasFinal = false;
+      for (var i = 0; i < ev.results.length; i++) {
+        var piece = ev.results[i][0] && ev.results[i][0].transcript ? ev.results[i][0].transcript : "";
+        parts.push(piece);
+        if (ev.results[i].isFinal) {
+          hasFinal = true;
+          finalText += piece;
+        }
+      }
+      fillFromSpeech(parts.join(""), hasFinal);
+    };
+    rec.onerror = function (ev) {
+      var err = ev && ev.error ? ev.error : "";
+      var msg = "語音輸入未能完成，請再試或改用打字。";
+      if (err === "not-allowed" || err === "service-not-allowed") {
+        msg = "請允許瀏覽器使用麥克風，或改用打字。";
+      } else if (err === "network") {
+        msg = "語音輸入需要連上網路。也可改用打字。";
+      } else if (err === "no-speech") {
+        msg = "沒有聽到說話，請再試一次，或改用打字。";
+      } else if (err === "audio-capture") {
+        msg = "找不到麥克風，請檢查裝置，或改用打字。";
+      } else if (err === "aborted") {
+        msg = "已停止語音輸入。可檢查提問欄後再按「提問」，或再按「語音」。";
+      }
+      setVoiceStatus(msg, "");
+    };
+    rec.onend = function () {
+      setMicListening(false);
+      recognition = null;
+      if (voiceStatus && voiceStatus.classList.contains("listening")) {
+        setVoiceStatus("已停止聆聽。請檢查提問欄後再按「提問」。", "");
+      }
+    };
+    try {
+      rec.start();
+    } catch (err) {
+      setMicListening(false);
+      recognition = null;
+      setVoiceStatus("未能開始語音輸入。請改用打字，或檢查麥克風權限。", "");
+    }
+  }
+
+  function initVoiceInput() {
+    if (!btnMic) return;
+    if (!SpeechRecognitionCtor) {
+      btnMic.disabled = true;
+      setVoiceStatus("此瀏覽器不支援語音輸入。建議使用 Chrome，或改用打字。", "");
+      return;
+    }
+    btnMic.addEventListener("click", function () {
+      if (listening) {
+        stopListening();
+        setVoiceStatus("已停止語音輸入。請檢查提問欄後再按「提問」。", "");
+        return;
+      }
+      startListening();
+    });
+    function pickLang(lang, btn) {
+      speechLang = lang;
+      langYue.setAttribute("aria-pressed", lang === "zh-HK" ? "true" : "false");
+      langCmn.setAttribute("aria-pressed", lang === "zh-TW" ? "true" : "false");
+      if (listening) {
+        startListening();
+      }
+    }
+    langYue.addEventListener("click", function () { pickLang("zh-HK", langYue); });
+    langCmn.addEventListener("click", function () { pickLang("zh-TW", langCmn); });
+  }
   var afterTwo = document.getElementById("after-two");
   var helpBox = document.getElementById("help-box");
   var verifyList = document.getElementById("verify-list");
@@ -1068,6 +1302,7 @@
   }
 
   function startChat(char) {
+    stopListening();
     state.char = char;
     state.turns = [];
     log.innerHTML = "";
@@ -1084,6 +1319,7 @@
   }
 
   function ask(question) {
+    stopListening();
     var q = String(question || qInput.value || "").trim();
     if (!q) {
       qInput.focus();
@@ -1145,6 +1381,7 @@
   document.getElementById("pick-lin").addEventListener("click", function () { startChat("lin"); });
   document.getElementById("pick-qin").addEventListener("click", function () { startChat("qin"); });
   document.getElementById("btn-switch").addEventListener("click", function () {
+    stopListening();
     hide(viewChat);
     hide(viewVerify);
     show(viewPick);
@@ -1160,6 +1397,7 @@
     }
   });
   document.getElementById("btn-verify").addEventListener("click", function () {
+    stopListening();
     hide(viewChat);
     show(viewVerify);
     renderVerify();
@@ -1170,6 +1408,7 @@
     show(viewChat);
   });
   document.getElementById("btn-home").addEventListener("click", function () {
+    stopListening();
     state.char = null;
     state.turns = [];
     hide(viewChat);
@@ -1187,6 +1426,7 @@
     document.getElementById("btn-help").setAttribute("aria-expanded", helpBox.open ? "true" : "false");
   });
   applyEmbeddedPortraits();
+  initVoiceInput();
 })();
 
   </script>
