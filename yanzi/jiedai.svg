@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="720" viewBox="0 0 540 720" role="img" aria-label="接待人員">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F4EBDA"/>
+      <stop offset="100%" stop-color="#E4D3B4"/>
+    </linearGradient>
+  </defs>
+  <rect width="540" height="720" fill="url(#bg3)"/>
+  <rect x="40" y="40" width="460" height="640" rx="28" fill="#FFFCF7" stroke="#6B5420" stroke-width="6"/>
+  <ellipse cx="270" cy="560" rx="150" ry="28" fill="#DDD0B5" opacity="0.85"/>
+  <path d="M165 425 Q270 385 375 425 L395 620 Q270 650 145 620 Z" fill="#6B5420"/>
+  <path d="M190 435 Q270 410 350 435 L345 555 Q270 570 195 555 Z" fill="#8A6D2E"/>
+  <rect x="245" y="425" width="50" height="70" rx="10" fill="#E8C27A"/>
+  <circle cx="270" cy="285" r="90" fill="#F3D2B3"/>
+  <path d="M188 248 Q270 165 352 248 Q332 210 270 205 Q208 210 188 248 Z" fill="#2A2A2A"/>
+  <ellipse cx="270" cy="228" rx="68" ry="18" fill="#8A6D2E"/>
+  <!-- smug look -->
+  <ellipse cx="236" cy="288" rx="11" ry="13" fill="#2A2A2A"/>
+  <ellipse cx="304" cy="288" rx="11" ry="13" fill="#2A2A2A"/>
+  <path d="M248 330 Q270 345 292 330" fill="none" stroke="#8A5A40" stroke-width="5" stroke-linecap="round"/>
+  <path d="M210 260 L235 270" stroke="#2A2A2A" stroke-width="5" stroke-linecap="round"/>
+  <path d="M330 260 L305 270" stroke="#2A2A2A" stroke-width="5" stroke-linecap="round"/>
+  <text x="270" y="675" text-anchor="middle" font-family="Microsoft JhengHei, PingFang HK, Noto Sans TC, sans-serif" font-size="36" font-weight="700" fill="#6B5420">接待人員</text>
+</svg>

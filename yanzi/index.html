@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>《晏子出使楚國》歷史人物對話</title>
+  <style>
+    :root {
+      --paper: #F6F1E7;
+      --card: #FFFcf7;
+      --ink: #1E1A16;
+      --muted: #5C5348;
+      --line: #D9CFBE;
+      --yanzi: #1B5C4D;
+      --yanzi-soft: #E4F2ED;
+      --chu: #6B2D5C;
+      --chu-soft: #F3E6EF;
+      --jiedai: #6B5420;
+      --jiedai-soft: #F3EBDA;
+      --ok: #215C3A;
+      --warn: #8A5A10;
+      --btn: #1B5C4D;
+      --btn-hover: #144538;
+      --shadow: 0 1px 3px rgba(40, 30, 16, 0.08);
+      --radius: 14px;
+      --font: "Microsoft JhengHei", "PingFang HK", "PingFang TC", "Noto Sans TC", "Source Han Sans TC", "Heiti TC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 20px;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 16px 16px 32px; }
+    header.app-head {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    header.app-head h1 { margin: 0 0 4px; font-size: 28px; letter-spacing: 0.04em; }
+    header.app-head p.sub { margin: 0; color: var(--muted); font-size: 16px; }
+    .head-row { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+    button, .chip {
+      font-family: inherit; font-size: 18px; border-radius: 12px;
+      border: 2px solid transparent; cursor: pointer; line-height: 1.3;
+    }
+    button:focus-visible, .chip:focus-visible, textarea:focus-visible, input:focus-visible {
+      outline: 3px solid #E0A43A; outline-offset: 2px;
+    }
+    .btn {
+      background: var(--btn); color: #fff; padding: 12px 20px;
+      min-height: 52px; font-weight: 700;
+    }
+    .btn:hover { background: var(--btn-hover); }
+    .btn:disabled { background: #9AA7AB; cursor: not-allowed; }
+    .btn-ghost {
+      background: #fff; color: var(--ink); border-color: var(--line);
+      padding: 10px 16px; min-height: 48px; font-weight: 700;
+    }
+    .btn-ghost:hover { background: #F3EEE4; }
+    .help {
+      background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 12px 16px 4px; margin-bottom: 16px;
+    }
+    .help summary { cursor: pointer; font-weight: 700; font-size: 18px; padding: 6px 0 10px; }
+    .help ol { margin: 0 0 12px; padding-left: 1.4em; }
+    .help li { margin: 0 0 6px; font-size: 17px; }
+    .panel {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+    }
+    .pick h2, .chat-head h2, .verify h2 { margin: 0 0 12px; font-size: 24px; }
+    .pick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .pick-grid { grid-template-columns: 1fr; }
+      header.app-head h1 { font-size: 24px; }
+      body { font-size: 18px; }
+    }
+    .pick-card {
+      display: block; width: 100%; text-align: left; background: #fff;
+      border: 3px solid var(--line); border-radius: 16px; padding: 16px;
+      min-height: 140px;
+    }
+    .pick-card:hover { transform: translateY(-1px); }
+    .pick-card.yanzi { border-color: var(--yanzi); background: var(--yanzi-soft); }
+    .pick-card.chu { border-color: var(--chu); background: var(--chu-soft); }
+    .pick-card.jiedai { border-color: var(--jiedai); background: var(--jiedai-soft); }
+    .pick-card .who { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+    .pick-card.yanzi .who { color: var(--yanzi); }
+    .pick-card.chu .who { color: var(--chu); }
+    .pick-card.jiedai .who { color: var(--jiedai); }
+    .pick-card .desc { color: var(--muted); font-size: 16px; }
+    .pick-portrait {
+      display: block; width: 100%; max-height: 260px; object-fit: contain;
+      border-radius: 12px; margin-bottom: 10px; background: #fff;
+    }
+    .chat-head {
+      display: flex; justify-content: space-between; gap: 12px;
+      align-items: center; flex-wrap: wrap; margin-bottom: 8px;
+    }
+    .chat-who-wrap { display: inline-flex; align-items: center; gap: 8px; }
+    .chat-avatar {
+      width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
+      border: 3px solid var(--line); background: #fff;
+    }
+    .chat-avatar.yanzi { border-color: var(--yanzi); }
+    .chat-avatar.chu { border-color: var(--chu); }
+    .chat-avatar.jiedai { border-color: var(--jiedai); }
+    .who-tag {
+      display: inline-block; font-weight: 800; padding: 4px 10px;
+      border-radius: 999px; font-size: 16px;
+    }
+    .who-tag.yanzi { background: var(--yanzi-soft); color: var(--yanzi); }
+    .who-tag.chu { background: var(--chu-soft); color: var(--chu); }
+    .who-tag.jiedai { background: var(--jiedai-soft); color: var(--jiedai); }
+    .hint { color: var(--muted); font-size: 16px; margin: 0 0 12px; }
+    .hint.strong { color: var(--ink); font-weight: 700; }
+    .hidden { display: none !important; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+    .chip {
+      background: #fff; border: 2px solid var(--line); padding: 10px 14px;
+      text-align: left; color: var(--ink); max-width: 100%;
+    }
+    .chip:hover { border-color: var(--yanzi); background: var(--yanzi-soft); }
+    .body-chu .chip:hover { border-color: var(--chu); background: var(--chu-soft); }
+    .body-jiedai .chip:hover { border-color: var(--jiedai); background: var(--jiedai-soft); }
+    .log {
+      background: #fff; border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px; min-height: 220px; max-height: 420px; overflow: auto; margin-bottom: 12px;
+    }
+    .bubble { margin: 0 0 12px; max-width: 92%; }
+    .bubble.user { margin-left: auto; }
+    .bubble .meta { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+    .bubble .txt { padding: 10px 14px; border-radius: 12px; white-space: pre-wrap; }
+    .bubble.user .txt { background: #EEE7D8; }
+    .bubble.yanzi .txt { background: var(--yanzi-soft); border: 1px solid #B7D9CE; }
+    .bubble.chu .txt { background: var(--chu-soft); border: 1px solid #E0C0D4; }
+    .bubble.jiedai .txt { background: var(--jiedai-soft); border: 1px solid #E0D2B0; }
+    .btn-listen {
+      margin-top: 8px; display: inline-flex; align-items: center; justify-content: center;
+      min-height: 48px; padding: 8px 18px; font-family: inherit; font-size: 18px;
+      font-weight: 700; line-height: 1.3; border-radius: 12px; border: 2px solid var(--yanzi);
+      background: #fff; color: var(--yanzi); cursor: pointer; touch-action: manipulation;
+    }
+    .bubble.chu .btn-listen { border-color: var(--chu); color: var(--chu); }
+    .bubble.jiedai .btn-listen { border-color: var(--jiedai); color: var(--jiedai); }
+    .btn-listen:hover { background: var(--yanzi-soft); }
+    .bubble.chu .btn-listen:hover { background: var(--chu-soft); }
+    .bubble.jiedai .btn-listen:hover { background: var(--jiedai-soft); }
+    .btn-listen[aria-pressed="true"] {
+      background: var(--yanzi); color: #fff; border-color: var(--yanzi);
+    }
+    .bubble.chu .btn-listen[aria-pressed="true"] { background: var(--chu); border-color: var(--chu); color: #fff; }
+    .bubble.jiedai .btn-listen[aria-pressed="true"] { background: var(--jiedai); border-color: var(--jiedai); color: #fff; }
+    .listen-msg { margin: 6px 0 0; font-size: 16px; color: var(--warn); font-weight: 700; }
+    .composer { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 12px; flex-wrap: wrap; }
+    .composer textarea {
+      flex: 1; font-family: inherit; font-size: 18px; padding: 12px;
+      border-radius: 12px; border: 2px solid var(--line); min-height: 56px; resize: vertical;
+    }
+    .composer-actions { display: flex; gap: 8px; align-items: flex-end; flex-shrink: 0; }
+    .btn-mic {
+      width: 56px; min-width: 56px; min-height: 56px; padding: 0; background: #fff;
+      color: var(--yanzi); border: 2px solid var(--yanzi); display: inline-flex;
+      flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    }
+    .body-chu .btn-mic { color: var(--chu); border-color: var(--chu); }
+    .body-jiedai .btn-mic { color: var(--jiedai); border-color: var(--jiedai); }
+    .btn-mic svg { width: 22px; height: 22px; fill: currentColor; }
+    .btn-mic .mic-label { font-size: 12px; font-weight: 700; }
+    .btn-mic.listening {
+      background: #8A5A10; border-color: #8A5A10; color: #fff;
+      animation: mic-pulse 1.2s ease-in-out infinite;
+    }
+    .btn-mic:disabled {
+      background: #F3EEE4; color: #9AA7AB; border-color: var(--line);
+      cursor: not-allowed; animation: none;
+    }
+    @keyframes mic-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(138, 90, 16, 0.35); }
+      50% { box-shadow: 0 0 0 7px rgba(138, 90, 16, 0); }
+    }
+    .voice-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: -2px 0 12px;
+    }
+    .lang-switch {
+      display: inline-flex; border: 2px solid var(--line); border-radius: 999px;
+      overflow: hidden; background: #fff;
+    }
+    .lang-switch button {
+      border: 0; border-radius: 0; background: transparent; padding: 8px 16px;
+      min-height: 44px; font-size: 16px; font-weight: 700; color: var(--muted);
+    }
+    .lang-switch button[aria-pressed="true"] { background: var(--yanzi); color: #fff; }
+    .body-chu .lang-switch button[aria-pressed="true"] { background: var(--chu); }
+    .body-jiedai .lang-switch button[aria-pressed="true"] { background: var(--jiedai); }
+    .voice-status { font-size: 16px; color: var(--muted); font-weight: 700; min-height: 1.4em; }
+    .voice-status.listening { color: #8A5A10; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .verify-block {
+      background: #fff; border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px; margin: 0 0 14px;
+    }
+    .verify-block .qa { margin-bottom: 10px; }
+    .verify-block .q { font-weight: 700; margin-bottom: 6px; }
+    .verify-block .a { margin-bottom: 8px; }
+    .choice { border: 0; margin: 0 0 10px; padding: 0; }
+    .choice legend { font-weight: 700; margin-bottom: 6px; }
+    .opts { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+    .opts label { font-size: 17px; }
+    textarea.note {
+      width: 100%; min-height: 90px; font-family: inherit; font-size: 17px;
+      padding: 10px; border-radius: 10px; border: 2px solid var(--line); margin-top: 6px;
+    }
+    footer.fine { margin-top: 16px; color: var(--muted); font-size: 14px; }
+    @media print {
+      .no-print, .btn-listen, .listen-msg, .voice-bar, .composer, .chips, #btn-switch { display: none !important; }
+      .panel.hidden { display: block !important; }
+      .log { max-height: none; overflow: visible; }
+    }
+    @media (max-width: 640px) {
+      .pick-portrait { max-height: 220px; }
+      .chat-avatar { width: 44px; height: 44px; }
+      .composer-actions { width: 100%; }
+      .composer-actions .btn { flex: 1; }
+      .btn-mic { min-width: 64px; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="app-head">
+      <div class="head-row">
+        <div>
+          <h1>《晏子出使楚國》歷史人物對話</h1>
+          <p class="sub">小學中文　從言語、行為及心理認識人物　春秋末年・改寫自《晏子春秋》　無需上網</p>
+        </div>
+        <button type="button" class="btn-ghost no-print" id="btn-help" aria-expanded="true">使用說明</button>
+      </div>
+    </header>
+
+    <details class="help no-print" id="help-box" open>
+      <summary>課堂使用說明（約 4 分鐘）</summary>
+      <ol>
+        <li>每組共用一部平板或電腦，用瀏覽器開啟本檔案即可，無須上網，也無須登入。</li>
+        <li>請先在工作紙上寫好初步推論，再開始對話。</li>
+        <li>選一位人物（晏子、楚王或接待人員），點建議問題、打字或按「語音」說話輸入，問 1 至 2 題（約 2 分鐘）。語音輸入需允許使用麥克風，並連上網路；建議使用 Chrome。打字提問即使不上網也可以。人物回覆可按「用廣東話收聽」。</li>
+        <li>按「進入檢證」，判斷人物的說話是否符合課文，標示證據屬於言語、行為或心理，並寫下小組結論（約 1.5 分鐘）。</li>
+        <li>人物只根據課文城門、宮殿、宴會三幕作答。若回覆不合理，或課文沒有這些情節，要用課文證據指出來。</li>
+      </ol>
+    </details>
+
+    <section class="panel pick" id="view-pick">
+      <h2>請選擇要對話的人物</h2>
+      <p class="hint">選好後，人物會用第一身跟你們說話。記住：他的話仍要回到課文去核對。主軸是晏子與楚王；接待人員負責第一幕城門。</p>
+      <div class="pick-grid">
+        <button type="button" class="pick-card yanzi" data-char="yanzi" id="pick-yanzi">
+          <img class="pick-portrait" src="yanzi.svg" alt="晏子" width="540" height="720" loading="eager" decoding="async">
+          <div class="who">晏子</div>
+          <div class="desc">齊國使者。神色自若、言語機智、面不改色。可問他狗門、臨淄人才、按等第派使、淮南柑橘。</div>
+        </button>
+        <button type="button" class="pick-card chu" data-char="chu" id="pick-chu">
+          <img class="pick-portrait" src="chu-wang.svg" alt="楚王" width="540" height="720" loading="eager" decoding="async">
+          <div class="who">楚王</div>
+          <div class="desc">楚國君王。傲慢、好面子，後來自討沒趣。可問他為甚麼瞅晏子一眼、安排竊犯、最後為甚麼收斂。</div>
+        </button>
+        <button type="button" class="pick-card jiedai" data-char="jiedai" id="pick-jiedai">
+          <img class="pick-portrait" src="jiedai.svg" alt="接待人員" width="540" height="720" loading="eager" decoding="async">
+          <div class="who">接待人員</div>
+          <div class="desc">城門接待的人。趾高氣揚，要晏子走「洞」，後被問得語塞。主要對應第一幕。</div>
+        </button>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="view-chat">
+      <div class="chat-head">
+        <h2>正在與 <span class="chat-who-wrap"><img id="chat-avatar" class="chat-avatar yanzi" src="yanzi.svg" alt="" width="52" height="52"><span id="chat-who" class="who-tag yanzi">晏子</span></span> 對話</h2>
+        <button type="button" class="btn-ghost" id="btn-switch">更換人物</button>
+      </div>
+      <p class="hint" id="suggest-label">建議問題（可直接點選）：</p>
+      <div class="chips" id="chips"></div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <p class="hint hidden" id="after-two">已經問了兩題，可以按「進入檢證」，用課文核對剛才的說話。若還想再問一題，也可以。</p>
+      <form class="composer" id="ask-form">
+        <label class="hidden" for="q-input">輸入問題</label>
+        <textarea id="q-input" rows="2" placeholder="也可自己輸入問題，例如：你當時心裏在想甚麼？" maxlength="120"></textarea>
+        <div class="composer-actions">
+          <button type="button" class="btn-mic" id="btn-mic" aria-pressed="false" aria-label="語音輸入" title="語音輸入">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+            <span class="mic-label">語音</span>
+          </button>
+          <button type="submit" class="btn" id="btn-ask">提問</button>
+        </div>
+      </form>
+      <div class="voice-bar no-print" id="voice-bar">
+        <div class="lang-switch" role="group" aria-label="語音辨識語言">
+          <button type="button" id="lang-yue" aria-pressed="true" data-lang="zh-HK">廣東話</button>
+          <button type="button" id="lang-cmn" aria-pressed="false" data-lang="zh-TW">普通話</button>
+        </div>
+        <p class="voice-status" id="voice-status">可按「語音」說話輸入，檢查文字後再按「提問」。</p>
+      </div>
+      <div class="row-actions">
+        <button type="button" class="btn" id="btn-verify">進入檢證</button>
+        <button type="button" class="btn-ghost" id="btn-reset-chat">清空對話</button>
+      </div>
+    </section>
+
+    <section class="panel verify hidden" id="view-verify">
+      <h2>用課文證據檢證人物的說話</h2>
+      <p class="hint">先讀人物剛才的回覆，再判斷是否符合城門、宮殿、宴會三幕的對白和舞台指示。這一步比「聽他怎麼說」更重要。</p>
+      <div id="verify-list"></div>
+      <div class="verify-block">
+        <label for="group-concl"><strong>小組結論</strong>（晏子、楚王或接待人員是怎樣的人？請結合言語、行為、心理，各舉一點證據）</label>
+        <textarea class="note" id="group-concl" placeholder="例如：我們認為晏子機智而從容，因為他……（請寫出課文證據）"></textarea>
+      </div>
+      <div class="row-actions no-print">
+        <button type="button" class="btn" id="btn-print">列印／查看檢證結果</button>
+        <button type="button" class="btn-ghost" id="btn-back">返回對話</button>
+        <button type="button" class="btn-ghost" id="btn-home">重新開始</button>
+      </div>
+    </section>
+
+    <footer class="fine">本程式只根據課文《晏子出使楚國》城門、宮殿、宴會三幕作答，供課堂檢證使用，並非真正的歷史人物或上網人工智能。</footer>
+  </div>
+
+<script>
+(function (global) {
+  "use strict";
+
+  var FORBIDDEN = ["敺國", "瞧了晏子", "真了晏子", "心里悶着", "藤相如", "藺相如", "秦王", "和氏璧"];
+
+  var SUGGEST = {
+    "yanzi": [
+      "接待的人為甚麼要你從「洞」進城？你怎樣回應？",
+      "你為甚麼說那是「狗洞／狗門」？",
+      "楚王說齊國沒有人才時，你為甚麼提到臨淄？",
+      "你為甚麼說齊國按國家等第派使臣？",
+      "宴會上有人押着齊國竊犯走過，你為甚麼談到淮南的柑橘？",
+      "你出使楚國的目的是甚麼？"
+    ],
+    "chu": [
+      "你為甚麼「傲慢地瞅了晏子一眼」？",
+      "你為甚麼問齊國為甚麼派「你這樣的人」來？",
+      "你心裏悶着一口氣時，為甚麼還陪笑？",
+      "宴會上你為甚麼安排士兵押齊國竊犯走過？",
+      "聽了淮南柑橘的比喻後，你為甚麼說自討沒趣？",
+      "你為甚麼下令開門迎賓？"
+    ],
+    "jiedai": [
+      "你為甚麼趾高氣揚，要晏子走城門旁的小門？",
+      "晏子說那是狗門時，你為甚麼語塞？",
+      "後來為甚麼改為開門迎賓？",
+      "你覺得晏子是怎樣的人？",
+      "你是誰？在第一幕做了甚麼？",
+      "叫晏子走「洞」時，你心裏在想甚麼？"
+    ]
+  };
+
+  var OPENING = {
+    "yanzi": "同學好。我是晏子。春秋末年，齊國為聯合楚國對抗晉國，派我出使。楚國在城門、宮殿、宴會三處多次刁難，我都以言語應對。這段經歷見於《晏子春秋》，課文據此改寫。你們想問哪一幕？",
+    "chu": "哈哈！本王是楚王。齊國派晏子來，本王倒要看看他有甚麼本事。城門、宮殿、宴會，本王都準備了「節目」。你們想問本王甚麼？",
+    "jiedai": "我是城門的接待人員。晏子那麼矮，本想讓他鑽旁邊的洞進來，殺殺他的威風。結果……哼，你們想問我城門發生的事嗎？"
+  };
+
+  var OUT_OF_SCOPE = {
+    "yanzi": "這件事不在課文這三幕裏。同學在城門、宮殿、宴會找不到的情節，我也不便亂說。請回到課文，找出對白和舞台指示，再來問我這裏發生過的事吧。",
+    "chu": "這件事本王在這三幕裏並沒有經歷過。課文城門、宮殿、宴會沒有寫的，本王也不便亂講。請同學回到課文找證據，再問這三處發生過的事吧。",
+    "jiedai": "這事超出我在城門接待的範圍。宮殿、宴會或課文沒寫的情節，我也不便亂講。請問城門這一幕，或改問晏子、楚王。"
+  };
+
+  var VAGUE = {
+    "yanzi": "你想問得更具體一點嗎？例如我為甚麼說那是狗門，或為甚麼提到淮南柑橘。也可以先看看上面的建議問題。",
+    "chu": "你想問得更清楚一點嗎？例如本王為甚麼傲慢地瞅了晏子一眼，或為甚麼安排竊犯走過。也可以先點選上面的建議問題。",
+    "jiedai": "你想問得更清楚一點嗎？例如我為甚麼要他走小門，或聽他說狗門時為甚麼語塞。也可以先點選上面的建議問題。"
+  };
+
+  function reply(id, text, evidence) {
+    return { id: id, text: text, evidence: evidence || [] };
+  }
+
+  var INTENTS = [
+    {
+      char: "yanzi", id: "yanzi-dogdoor",
+      rules: [
+        { type: "phrase", v: "狗洞", w: 10 },
+        { type: "phrase", v: "狗門", w: 10 },
+        { type: "all", v: ["小門", "進"], w: 7 },
+        { type: "all", v: ["洞", "進"], w: 6 },
+        { type: "phrase", v: "城門", w: 4 },
+        { type: "all", v: ["為甚麼", "矮"], w: 5 }
+      ],
+      ans: reply("yanzi-dogdoor",
+        "城門旁的接待人員趾高氣揚，要我從城門旁的小門——那個「洞」——進城，譏笑我身材矮小。我神色自若，指着那小門說：這是狗洞／狗門。請問貴國是人國，還是狗國？人就該從大門進，狗才從狗門進。對方一時語塞。後來楚王下令開門迎賓，我才昂首闊步入城。我這樣說，不是為了吵架，而是要守住齊國使者的尊嚴。",
+        ["言語", "行為", "心理"])
+    },
+    {
+      char: "yanzi", id: "yanzi-height",
+      rules: [
+        { type: "phrase", v: "矮小", w: 8 },
+        { type: "phrase", v: "身材", w: 6 },
+        { type: "all", v: ["譏", "矮"], w: 8 },
+        { type: "phrase", v: "神色自若", w: 9 },
+        { type: "phrase", v: "昂首闊步", w: 8 }
+      ],
+      ans: reply("yanzi-height",
+        "他們譏笑我矮小，要我鑽「洞」進城。我神色自若，沒有動怒失儀。真正重要的，不是身高，而是使者代表的是國家。楚王命人開門迎賓後，我昂首闊步入城，正是要讓楚國上下看見：齊國使者雖矮，卻不卑不亢。",
+        ["行為", "心理"])
+    },
+    {
+      char: "yanzi", id: "yanzi-talent",
+      rules: [
+        { type: "phrase", v: "敝國人才", w: 10 },
+        { type: "phrase", v: "人才可多", w: 10 },
+        { type: "phrase", v: "臨淄", w: 9 },
+        { type: "phrase", v: "長袖成蔭", w: 9 },
+        { type: "phrase", v: "揮汗如雨", w: 8 },
+        { type: "phrase", v: "摩肩接踵", w: 8 },
+        { type: "all", v: ["齊國", "人才"], w: 7 },
+        { type: "phrase", v: "沒有人才", w: 6 }
+      ],
+      ans: reply("yanzi-talent",
+        "在宮殿裏，楚王傲慢地瞅了晏子一眼，譏笑齊國沒有人才。我回答：「敝國人才可多啊！」臨淄有三百條街巷，人們一齊舉起衣袖便長袖成蔭，揮一把汗便揮汗如雨，走在街上更是摩肩接踵。我說這些，是要用事實反駁他「齊國沒人才」的譏諷。",
+        ["言語", "心理"])
+    },
+    {
+      char: "yanzi", id: "yanzi-envoy-rank",
+      rules: [
+        { type: "phrase", v: "等第", w: 10 },
+        { type: "phrase", v: "派使", w: 8 },
+        { type: "all", v: ["派", "你這樣"], w: 9 },
+        { type: "all", v: ["為甚麼", "派你"], w: 8 },
+        { type: "phrase", v: "不中用", w: 8 },
+        { type: "phrase", v: "拱手", w: 5 },
+        { type: "all", v: ["人才濟濟", "為甚麼"], w: 7 }
+      ],
+      ans: reply("yanzi-envoy-rank",
+        "楚王又問：既然人才濟濟，為甚麼派「你這樣的人」來？我笑了笑，拱手回答：齊國有個規矩，按對方國家的等第來派使臣——賢能的使者派到賢能的國家，不中用的使者派到不中用的國家。英明的齊王知道我最不中用，所以派我到貴國來。這是用「自貶」來反譏，逼使他明白：嘲笑使者，其實是在嘲笑自己的國家。",
+        ["言語", "行為", "心理"])
+    },
+    {
+      char: "yanzi", id: "yanzi-orange",
+      rules: [
+        { type: "phrase", v: "淮南", w: 10 },
+        { type: "phrase", v: "淮北", w: 9 },
+        { type: "phrase", v: "柑橘", w: 9 },
+        { type: "phrase", v: "水土", w: 8 },
+        { type: "phrase", v: "偷竊", w: 6 },
+        { type: "phrase", v: "竊", w: 5 },
+        { type: "all", v: ["齊人", "盜"], w: 7 },
+        { type: "phrase", v: "面不改色", w: 8 }
+      ],
+      ans: reply("yanzi-orange",
+        "宴會上，楚王故意安排士兵押着一個齊國竊犯走過，當眾取笑齊國人沒出息、喜歡偷竊；大臣們也洋洋得意、誇張地笑。我面不改色，說：淮南的柑橘，移植到淮北，就變得又小又苦，是因為水土不同。齊人在本國勤勞守法，到了楚國卻當強盜，那豈不是楚國的水土，使人變成盜賊？楚王後來收起傲慢，說本想開玩笑，反而自討沒趣。",
+        ["言語", "行為", "心理"])
+    },
+    {
+      char: "yanzi", id: "yanzi-mission",
+      rules: [
+        { type: "phrase", v: "出使", w: 8 },
+        { type: "phrase", v: "春秋", w: 7 },
+        { type: "phrase", v: "晏子春秋", w: 9 },
+        { type: "all", v: ["聯合", "楚"], w: 7 },
+        { type: "phrase", v: "對抗晉", w: 8 },
+        { type: "phrase", v: "來做甚麼", w: 7 },
+        { type: "phrase", v: "目的", w: 5 }
+      ],
+      ans: reply("yanzi-mission",
+        "那是春秋末年的事。齊國為了聯合楚國對抗晉國，派我出使楚國。這段經歷後來收在《晏子春秋》裏，課文是據此改寫的。同學可按城門、宮殿、宴會三幕，對照我的言語、行為和心理。",
+        ["言語"])
+    },
+    {
+      char: "yanzi", id: "yanzi-who",
+      rules: [
+        { type: "phrase", v: "你是誰", w: 10 },
+        { type: "phrase", v: "你叫甚麼", w: 8 },
+        { type: "phrase", v: "介紹自己", w: 7 },
+        { type: "phrase", v: "晏嬰", w: 6 }
+      ],
+      ans: reply("yanzi-who",
+        "我是晏子，也叫晏嬰，齊國使者。春秋末年，齊國為聯合楚國對抗晉國，派我出使。城門、宮殿、宴會三處，楚國多次刁難，我都以言語和氣度應對。請同學用課文證據來認識我。",
+        ["言語"])
+    },
+    {
+      char: "yanzi", id: "yanzi-character",
+      rules: [
+        { type: "phrase", v: "怎樣的人", w: 8 },
+        { type: "phrase", v: "甚麼性格", w: 8 },
+        { type: "phrase", v: "有甚麼特點", w: 7 },
+        { type: "all", v: ["你", "機智"], w: 6 }
+      ],
+      ans: reply("yanzi-character",
+        "若要認識我是怎樣的人，請回到課文三幕找證據：城門時神色自若，以「狗門」守住尊嚴；宮殿裏說「敝國人才可多啊」，又以按國家等第派使來反譏；宴會上面不改色，用淮南柑橘的比喻指出「水土不同」。言語機智，行為從容，心理鎮定——這些都要有課文證據支持。",
+        ["言語", "行為", "心理"])
+    },
+    {
+      char: "yanzi", id: "yanzi-wrong-mock",
+      rules: [
+        { type: "phrase", v: "瞅了", w: 6 },
+        { type: "all", v: ["傲慢", "瞅"], w: 8 },
+        { type: "phrase", v: "安排竊犯", w: 8 },
+        { type: "phrase", v: "押齊國", w: 7 }
+      ],
+      exclude: ["你怎樣回應", "你為甚麼", "你說"],
+      ans: reply("yanzi-wrong-mock",
+        "「傲慢地瞅了晏子一眼」、安排士兵押齊國竊犯走過，都是楚王的行為，不是我做的。請改問楚王，或問我當時怎樣回應。",
+        ["言語"])
+    },
+    {
+      char: "chu", id: "chu-glance",
+      rules: [
+        { type: "phrase", v: "瞅了", w: 10 },
+        { type: "phrase", v: "傲慢地瞅", w: 10 },
+        { type: "all", v: ["沒有", "人才"], w: 8 },
+        { type: "phrase", v: "譏笑", w: 5 },
+        { type: "all", v: ["齊國", "人才"], w: 6 }
+      ],
+      ans: reply("chu-glance",
+        "在宮殿裏，本王傲慢地瞅了晏子一眼，譏笑齊國沒有人才。本王本來想壓低他，誰知他竟說「敝國人才可多啊」，還講臨淄三百條街巷、長袖成蔭、揮汗如雨、摩肩接踵。本王心裏其實不太痛快。",
+        ["言語", "行為", "心理"])
+    },
+    {
+      char: "chu", id: "chu-why-you",
+      rules: [
+        { type: "phrase", v: "你這樣的人", w: 10 },
+        { type: "all", v: ["為甚麼", "派"], w: 7 },
+        { type: "phrase", v: "人才濟濟", w: 7 },
+        { type: "phrase", v: "悶着一口氣", w: 10 },
+        { type: "phrase", v: "陪笑", w: 8 }
+      ],
+      ans: reply("chu-why-you",
+        "本王問他：既然人才濟濟，為甚麼派「你這樣的人」來？他卻笑着拱手，詭稱齊國按國家等第派使臣，說自己最不中用，所以派到本王這裏。本王心裏悶着一口氣，只好假裝若無其事，陪笑應付。",
+        ["言語", "心理"])
+    },
+    {
+      char: "chu", id: "chu-thief",
+      rules: [
+        { type: "phrase", v: "竊", w: 7 },
+        { type: "phrase", v: "偷竊", w: 9 },
+        { type: "phrase", v: "宴會", w: 5 },
+        { type: "phrase", v: "士兵", w: 5 },
+        { type: "all", v: ["齊國", "盜"], w: 7 },
+        { type: "phrase", v: "洋洋得意", w: 8 },
+        { type: "phrase", v: "沒出息", w: 7 }
+      ],
+      ans: reply("chu-thief",
+        "宴會上，本王故意安排士兵押着一個齊國竊犯走過，當眾取笑齊國人沒出息、喜歡偷竊。大臣們也洋洋得意、誇張地笑。本王本想讓晏子丟臉，誰知他面不改色，反而用淮南柑橘移植淮北的比喻反將一軍。",
+        ["行為", "心理"])
+    },
+    {
+      char: "chu", id: "chu-orange-react",
+      rules: [
+        { type: "phrase", v: "柑橘", w: 8 },
+        { type: "phrase", v: "水土", w: 8 },
+        { type: "phrase", v: "自討沒趣", w: 10 },
+        { type: "phrase", v: "開玩笑", w: 7 },
+        { type: "phrase", v: "收起傲慢", w: 9 },
+        { type: "phrase", v: "淮南", w: 6 }
+      ],
+      ans: reply("chu-orange-react",
+        "晏子說淮南的柑橘到了淮北就變小變苦，是水土不同；又說齊人在本國守法，到楚國卻當強盜。本王聽了，收起傲慢，承認本想開玩笑，反而自討沒趣。這三幕下來，本王沒討到便宜。",
+        ["言語", "心理"])
+    },
+    {
+      char: "chu", id: "chu-gate-order",
+      rules: [
+        { type: "phrase", v: "開門", w: 7 },
+        { type: "phrase", v: "迎賓", w: 8 },
+        { type: "phrase", v: "城門", w: 5 },
+        { type: "phrase", v: "小門", w: 5 },
+        { type: "phrase", v: "狗洞", w: 6 },
+        { type: "phrase", v: "狗門", w: 6 }
+      ],
+      ans: reply("chu-gate-order",
+        "城門那邊，接待的人先要晏子從旁門小洞進去。晏子偏說那是狗門，問貴國是人國還是狗國。對方語塞，本王只好下令開門迎賓。他便昂首闊步入城。本王那時已覺得這人不好對付。",
+        ["言語", "行為"])
+    },
+    {
+      char: "chu", id: "chu-who",
+      rules: [
+        { type: "phrase", v: "你是誰", w: 10 },
+        { type: "phrase", v: "介紹自己", w: 7 }
+      ],
+      ans: reply("chu-who",
+        "本王是楚王。春秋末年，齊國派晏子出使本國。城門、宮殿、宴會三處，本王與手下多次想壓他，結果都被他機智的言語化解。請同學用課文核對本王的言行。",
+        ["言語"])
+    },
+    {
+      char: "chu", id: "chu-character",
+      rules: [
+        { type: "phrase", v: "怎樣的人", w: 8 },
+        { type: "phrase", v: "甚麼性格", w: 8 }
+      ],
+      ans: reply("chu-character",
+        "若問本王是怎樣的人，請看課文：傲慢地瞅了晏子一眼、故意安排竊犯取笑，可見傲慢；心裏悶着一口氣卻陪笑，可見好面子；最後說自討沒趣，則是不得不收斂。請用言語、行為、心理的證據來判斷。",
+        ["言語", "行為", "心理"])
+    },
+    {
+      char: "chu", id: "chu-wrong-dog",
+      rules: [
+        { type: "all", v: ["我", "狗門"], w: 6 },
+        { type: "phrase", v: "神色自若", w: 7 },
+        { type: "phrase", v: "昂首闊步", w: 7 }
+      ],
+      ans: reply("chu-wrong-dog",
+        "「狗門」之說、神色自若、昂首闊步入城，都是晏子的言行，不是本王。請改問晏子。",
+        ["言語"])
+    },
+    {
+      char: "jiedai", id: "jd-smalldoor",
+      rules: [
+        { type: "phrase", v: "小門", w: 9 },
+        { type: "phrase", v: "狗洞", w: 8 },
+        { type: "phrase", v: "狗門", w: 8 },
+        { type: "phrase", v: "城門", w: 5 },
+        { type: "phrase", v: "趾高氣揚", w: 9 },
+        { type: "all", v: ["為甚麼", "洞"], w: 8 },
+        { type: "all", v: ["讓", "進"], w: 5 },
+        { type: "phrase", v: "矮", w: 5 },
+        { type: "all", v: ["洞", "心裏"], w: 9 },
+        { type: "all", v: ["洞", "想"], w: 8 },
+        { type: "phrase", v: "殺殺", w: 6 }
+      ],
+      ans: reply("jd-smalldoor",
+        "哼，我當時趾高氣揚，看他身材矮小，就叫他從城門旁的小門——那個「洞」——進去。誰知他神色自若，竟說那是狗洞／狗門，還問我國是人國還是狗國。我一時語塞，答不上來。後來楚王下令開門迎賓，他才昂首闊步入城。",
+        ["言語", "行為", "心理"])
+    },
+    {
+      char: "jiedai", id: "jd-yuse",
+      rules: [
+        { type: "phrase", v: "語塞", w: 10 },
+        { type: "phrase", v: "答不上", w: 8 },
+        { type: "all", v: ["怎樣", "回應"], w: 6 },
+        { type: "phrase", v: "被人問", w: 5 }
+      ],
+      ans: reply("jd-yuse",
+        "他問我國是人國還是狗國時，我語塞了。若說是人國，就不該叫他走狗門；若承認是狗國，更是自己丟臉。所以我答不了，只好等楚王下令開門迎賓。",
+        ["言語", "心理"])
+    },
+    {
+      char: "jiedai", id: "jd-open",
+      rules: [
+        { type: "phrase", v: "開門迎賓", w: 10 },
+        { type: "phrase", v: "開門", w: 7 },
+        { type: "phrase", v: "迎賓", w: 7 },
+        { type: "all", v: ["後來", "開"], w: 8 },
+        { type: "all", v: ["改為", "開"], w: 8 }
+      ],
+      ans: reply("jd-open",
+        "不是我願意改主意。晏子把小門說成狗門，問得我語塞之後，楚王下令開門迎賓，我只好照辦。他這才昂首闊步入城。",
+        ["言語", "行為"])
+    },
+    {
+      char: "jiedai", id: "jd-who",
+      rules: [
+        { type: "phrase", v: "你是誰", w: 10 },
+        { type: "phrase", v: "介紹自己", w: 7 }
+      ],
+      ans: reply("jd-who",
+        "我是楚國城門的接待人員。第一幕裏，我趾高氣揚地為難晏子，結果被他一句「狗門」問得語塞。宮殿和宴會的事，主要是楚王與晏子的交鋒，要請問他們。",
+        ["言語"])
+    },
+    {
+      char: "jiedai", id: "jd-character",
+      rules: [
+        { type: "phrase", v: "怎樣的人", w: 8 },
+        { type: "phrase", v: "甚麼性格", w: 7 }
+      ],
+      ans: reply("jd-character",
+        "從課文看，我趾高氣揚、以貌取人；被晏子反問後語塞，說明外強中乾。請同學用第一幕的對白和舞台指示來檢證。",
+        ["言語", "行為", "心理"])
+    },
+    {
+      char: "jiedai", id: "jd-out-palace",
+      rules: [
+        { type: "phrase", v: "宮殿", w: 6 },
+        { type: "phrase", v: "宴會", w: 6 },
+        { type: "phrase", v: "柑橘", w: 7 },
+        { type: "phrase", v: "臨淄", w: 7 },
+        { type: "phrase", v: "敝國人才", w: 8 }
+      ],
+      ans: reply("jd-out-palace",
+        "宮殿譏才、宴會押竊犯、淮南柑橘這些事，發生在我接待之後，是楚王與晏子的交鋒。第一幕城門才是我的場面。請改問晏子或楚王，或繼續問城門發生過的事。",
+        ["言語"])
+    }
+  ];
+
+  var OUT_SCOPE_WORDS = [
+    "澠池", "渑池", "廉頗", "完璧", "和氏璧", "藺相如", "秦王",
+    "幾歲", "年齡", "妻子", "結婚", "喜歡吃", "最愛", "手機", "電腦遊戲",
+    "功課答案", "考試", "後來還做過", "史記還有", "崔杼", "齊景公打仗"
+  ];
+
+  function normalize(s) {
+    s = String(s || "");
+    s = s.replace(/敺國/g, "敝國");
+    s = s.replace(/心里/g, "心裏");
+    s = s.replace(/[\s？?！!，,。、；;：:「」『』“”"'‘’（）()\-—…／/]/g, "");
+    return s;
+  }
+
+  function ruleHit(norm, rule) {
+    if (rule.type === "phrase") return norm.indexOf(rule.v) !== -1;
+    if (rule.type === "all") {
+      for (var i = 0; i < rule.v.length; i++) {
+        if (norm.indexOf(rule.v[i]) === -1) return false;
+      }
+      return true;
+    }
+    if (rule.type === "any") {
+      for (var j = 0; j < rule.v.length; j++) {
+        if (norm.indexOf(rule.v[j]) !== -1) return true;
+      }
+      return false;
+    }
+    return false;
+  }
+
+  function isOutOfScope(norm, raw) {
+    var t = raw + " " + norm;
+    for (var i = 0; i < OUT_SCOPE_WORDS.length; i++) {
+      if (t.indexOf(OUT_SCOPE_WORDS[i]) !== -1) return true;
+    }
+    return false;
+  }
+
+  function isVague(norm) {
+    if (norm.length < 3) return true;
+    var onlyShort = /^(你好|哈囉|嗨|請問一下|我想問|問你|喂)$/.test(norm);
+    return onlyShort;
+  }
+
+  function answer(char, question) {
+    var raw = String(question || "").trim();
+    var norm = normalize(raw);
+    if (!raw) return { id: "empty", text: "請先輸入或點選一個問題。", evidence: [], score: 0 };
+    if (isOutOfScope(norm, raw)) {
+      return { id: "out", text: OUT_OF_SCOPE[char], evidence: [], score: 0 };
+    }
+    if (isVague(norm)) {
+      return { id: "vague", text: VAGUE[char], evidence: [], score: 0 };
+    }
+    var best = null;
+    var bestScore = 0;
+    for (var i = 0; i < INTENTS.length; i++) {
+      var it = INTENTS[i];
+      if (it.char !== char) continue;
+      if (it.exclude) {
+        var skipped = false;
+        for (var e = 0; e < it.exclude.length; e++) {
+          if (norm.indexOf(normalize(it.exclude[e])) !== -1 || raw.indexOf(it.exclude[e]) !== -1) {
+            skipped = true; break;
+          }
+        }
+        if (skipped) continue;
+      }
+      var score = 0;
+      for (var r = 0; r < it.rules.length; r++) {
+        if (ruleHit(norm, it.rules[r])) score += it.rules[r].w;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        best = it;
+      }
+    }
+    if (!best || bestScore < 4) {
+      return { id: "out", text: OUT_OF_SCOPE[char], evidence: [], score: bestScore };
+    }
+    return {
+      id: best.ans.id,
+      text: best.ans.text,
+      evidence: best.ans.evidence.slice(),
+      score: bestScore
+    };
+  }
+
+  function scanForbidden(text) {
+    var hits = [];
+    for (var i = 0; i < FORBIDDEN.length; i++) {
+      if (String(text).indexOf(FORBIDDEN[i]) !== -1) hits.push(FORBIDDEN[i]);
+    }
+    return hits;
+  }
+
+  function selfTest() {
+    var cases = [
+      { char: "yanzi", q: "接待的人為甚麼要你從「洞」進城？你怎樣回應？", expect: "yanzi-dogdoor", must: ["狗洞", "狗門", "語塞", "昂首闊步"] },
+      { char: "yanzi", q: "你為甚麼說那是「狗洞／狗門」？", expect: "yanzi-dogdoor", must: ["狗洞", "人國", "狗國"] },
+      { char: "yanzi", q: "楚王說齊國沒有人才時，你為甚麼提到臨淄？", expect: "yanzi-talent", must: ["敝國人才可多啊", "臨淄", "長袖成蔭", "揮汗如雨", "摩肩接踵"] },
+      { char: "yanzi", q: "你為甚麼說齊國按國家等第派使臣？", expect: "yanzi-envoy-rank", must: ["等第", "不中用", "拱手"] },
+      { char: "yanzi", q: "宴會上有人押着齊國竊犯走過，你為甚麼談到淮南的柑橘？", expect: "yanzi-orange", must: ["淮南", "淮北", "水土不同", "面不改色", "自討沒趣"] },
+      { char: "yanzi", q: "你出使楚國的目的是甚麼？", expect: "yanzi-mission", must: ["春秋末年", "聯合楚國對抗晉國", "晏子春秋"] },
+      { char: "yanzi", q: "你是誰？", expect: "yanzi-who", must: ["晏子"] },
+      { char: "yanzi", q: "澠池之會你做了甚麼？", expect: "out", must: ["不在課文這三幕裏"] },
+      { char: "chu", q: "你為甚麼「傲慢地瞅了晏子一眼」？", expect: "chu-glance", must: ["傲慢地瞅了晏子一眼", "敝國人才可多啊"] },
+      { char: "chu", q: "你為甚麼問齊國為甚麼派「你這樣的人」來？", expect: "chu-why-you", must: ["心裏悶着一口氣", "陪笑"] },
+      { char: "chu", q: "宴會上你為甚麼安排士兵押齊國竊犯走過？", expect: "chu-thief", must: ["竊犯", "洋洋得意"] },
+      { char: "chu", q: "聽了淮南柑橘的比喻後，你為甚麼說自討沒趣？", expect: "chu-orange-react", must: ["自討沒趣", "收起傲慢"] },
+      { char: "chu", q: "你為甚麼下令開門迎賓？", expect: "chu-gate-order", must: ["開門迎賓", "狗門"] },
+      { char: "chu", q: "你是誰？", expect: "chu-who", must: ["楚王"] },
+      { char: "jiedai", q: "你為甚麼趾高氣揚，要晏子走城門旁的小門？", expect: "jd-smalldoor", must: ["趾高氣揚", "狗洞", "語塞"] },
+      { char: "jiedai", q: "晏子說那是狗門時，你為甚麼語塞？", expect: "jd-yuse", must: ["語塞"] },
+      { char: "jiedai", q: "後來為甚麼改為開門迎賓？", expect: "jd-open", must: ["開門迎賓", "語塞"] },
+      { char: "jiedai", q: "叫晏子走「洞」時，你心裏在想甚麼？", expect: "jd-smalldoor", must: ["趾高氣揚", "洞"] },
+      { char: "jiedai", q: "你是誰？在第一幕做了甚麼？", expect: "jd-who", must: ["接待人員"] },
+      { char: "jiedai", q: "淮南柑橘是甚麼意思？", expect: "jd-out-palace", must: ["城門"] }
+    ];
+    var failures = [];
+    var allText = OPENING.yanzi + OPENING.chu + OPENING.jiedai +
+      OUT_OF_SCOPE.yanzi + OUT_OF_SCOPE.chu + OUT_OF_SCOPE.jiedai +
+      VAGUE.yanzi + VAGUE.chu + VAGUE.jiedai;
+    SUGGEST.yanzi.concat(SUGGEST.chu).concat(SUGGEST.jiedai).forEach(function (q) { allText += q; });
+    INTENTS.forEach(function (it) { allText += it.ans.text; });
+    var forb = scanForbidden(allText);
+    // Required phrases must appear in canned character text
+    var required = ["敝國", "傲慢地瞅了晏子一眼", "心裏悶着一口氣"];
+    required.forEach(function (p) {
+      if (allText.indexOf(p) === -1) failures.push("missing required: " + p);
+    });
+    if (forb.length) failures.push("forbidden hits: " + forb.join(","));
+    cases.forEach(function (c) {
+      var res = answer(c.char, c.q);
+      if (res.id !== c.expect) {
+        failures.push(c.char + " | " + c.q + " => " + res.id + " (want " + c.expect + ")");
+        return;
+      }
+      for (var i = 0; i < c.must.length; i++) {
+        if (res.text.indexOf(c.must[i]) === -1) {
+          failures.push(c.char + " missing «" + c.must[i] + "» in " + c.expect);
+        }
+      }
+    });
+    return { ok: failures.length === 0, failures: failures };
+  }
+
+  global.YanziDialogue = {
+    SUGGEST: SUGGEST,
+    OPENING: OPENING,
+    answer: answer,
+    normalize: normalize,
+    selfTest: selfTest,
+    scanForbidden: scanForbidden,
+    NAMES: { yanzi: "晏子", chu: "楚王", jiedai: "接待人員" }
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+
+
+(function () {
+  "use strict";
+  var E = globalThis.YanziDialogue;
+  if (!E || typeof document === "undefined") return;
+
+  var AVATARS = {
+    yanzi: "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1NDAiIGhlaWdodD0iNzIwIiB2aWV3Qm94PSIwIDAgNTQwIDcyMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLmmY/lrZAiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRDhFRkU4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI0I3RDlDRSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjU0MCIgaGVpZ2h0PSI3MjAiIGZpbGw9InVybCgjYmcpIi8+CiAgPHJlY3QgeD0iNDAiIHk9IjQwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjY0MCIgcng9IjI4IiBmaWxsPSIjRkZGQ0Y3IiBzdHJva2U9IiMxQjVDNEQiIHN0cm9rZS13aWR0aD0iNiIvPgogIDwhLS0gc2hvcnQgc2Nob2xhcmx5IGZpZ3VyZSAtLT4KICA8ZWxsaXBzZSBjeD0iMjcwIiBjeT0iNTYwIiByeD0iMTUwIiByeT0iMjgiIGZpbGw9IiNDOURFRDYiIG9wYWNpdHk9IjAuOCIvPgogIDxwYXRoIGQ9Ik0xNzAgNDMwIFEyNzAgMzkwIDM3MCA0MzAgTDM5MCA2MjAgUTI3MCA2NTAgMTUwIDYyMCBaIiBmaWxsPSIjMUI1QzREIi8+CiAgPHBhdGggZD0iTTE5MCA0NDAgUTI3MCA0MTUgMzUwIDQ0MCBMMzQ1IDU2MCBRMjcwIDU3NSAxOTUgNTYwIFoiIGZpbGw9IiMyRjdBNjgiLz4KICA8cmVjdCB4PSIyNDUiIHk9IjQzMCIgd2lkdGg9IjUwIiBoZWlnaHQ9IjcwIiByeD0iMTAiIGZpbGw9IiNFOEMyN0EiLz4KICA8IS0tIGhlYWQgKHNsaWdodGx5IGNvbXBhY3QgdG8gaGludCBzaG9ydCBzdGF0dXJlIHdpdGhvdXQgbW9ja2VyeSkgLS0+CiAgPGNpcmNsZSBjeD0iMjcwIiBjeT0iMjg1IiByPSI4OCIgZmlsbD0iI0YzRDJCMyIvPgogIDxwYXRoIGQ9Ik0xOTAgMjUwIFEyNzAgMTYwIDM1MCAyNTAgUTMzMCAyMTAgMjcwIDIwNSBRMjEwIDIxMCAxOTAgMjUwIFoiIGZpbGw9IiMyQTJBMkEiLz4KICA8ZWxsaXBzZSBjeD0iMjcwIiBjeT0iMjMwIiByeD0iNzAiIHJ5PSIyMiIgZmlsbD0iIzFCNUM0RCIvPgogIDwhLS0gY2FsbSBmYWNlIC0tPgogIDxlbGxpcHNlIGN4PSIyMzgiIGN5PSIyODUiIHJ4PSIxMCIgcnk9IjEyIiBmaWxsPSIjMkEyQTJBIi8+CiAgPGVsbGlwc2UgY3g9IjMwMiIgY3k9IjI4NSIgcng9IjEwIiByeT0iMTIiIGZpbGw9IiMyQTJBMkEiLz4KICA8cGF0aCBkPSJNMjUwIDMyNSBRMjcwIDMzOCAyOTAgMzI1IiBmaWxsPSJub25lIiBzdHJva2U9IiM4QTVBNDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHRleHQgeD0iMjcwIiB5PSI2ODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgSmhlbmdIZWksIFBpbmdGYW5nIEhLLCBOb3RvIFNhbnMgVEMsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxQjVDNEQiPuaZj+WtkDwvdGV4dD4KPC9zdmc+Cg==",
+    chu: "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1NDAiIGhlaWdodD0iNzIwIiB2aWV3Qm94PSIwIDAgNTQwIDcyMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLmpZrnjosiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZzIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI0YzRTJFQyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNFMkM1RDQiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1NDAiIGhlaWdodD0iNzIwIiBmaWxsPSJ1cmwoI2JnMikiLz4KICA8cmVjdCB4PSI0MCIgeT0iNDAiIHdpZHRoPSI0NjAiIGhlaWdodD0iNjQwIiByeD0iMjgiIGZpbGw9IiNGRkZDRjciIHN0cm9rZT0iIzZCMkQ1QyIgc3Ryb2tlLXdpZHRoPSI2Ii8+CiAgPGVsbGlwc2UgY3g9IjI3MCIgY3k9IjU2MCIgcng9IjE2MCIgcnk9IjMwIiBmaWxsPSIjRTBDNUQ0IiBvcGFjaXR5PSIwLjg1Ii8+CiAgPHBhdGggZD0iTTE1MCA0MjAgUTI3MCAzNjAgMzkwIDQyMCBMNDEwIDYyNSBRMjcwIDY2MCAxMzAgNjI1IFoiIGZpbGw9IiM2QjJENUMiLz4KICA8cGF0aCBkPSJNMTc1IDQzMCBRMjcwIDM5MCAzNjUgNDMwIEwzNjAgNTYwIFEyNzAgNTgwIDE4MCA1NjAgWiIgZmlsbD0iIzhBM0Y3NCIvPgogIDxyZWN0IHg9IjI0MCIgeT0iNDEwIiB3aWR0aD0iNjAiIGhlaWdodD0iODAiIHJ4PSIxMiIgZmlsbD0iI0U4QzI3QSIvPgogIDwhLS0gY3Jvd24gLS0+CiAgPHBhdGggZD0iTTE3NSAyMTAgTDIwMCAxNTAgTDI0MCAxOTUgTDI3MCAxMzAgTDMwMCAxOTUgTDM0MCAxNTAgTDM2NSAyMTAgWiIgZmlsbD0iI0M5QTIyNyIgc3Ryb2tlPSIjN0E1QTEwIiBzdHJva2Utd2lkdGg9IjQiLz4KICA8Y2lyY2xlIGN4PSIyNzAiIGN5PSIxNTUiIHI9IjEwIiBmaWxsPSIjRjZFN0ExIi8+CiAgPGNpcmNsZSBjeD0iMjcwIiBjeT0iMjgwIiByPSI5NSIgZmlsbD0iI0YzRDJCMyIvPgogIDxwYXRoIGQ9Ik0xODUgMjQ1IFEyNzAgMTc1IDM1NSAyNDUgUTMzNSAyMTAgMjcwIDIwNSBRMjA1IDIxMCAxODUgMjQ1IFoiIGZpbGw9IiMyQTJBMkEiLz4KICA8IS0tIGFycm9nYW50IGdsYW5jZSAtLT4KICA8cGF0aCBkPSJNMjE1IDI3NSBRMjM1IDI2OCAyNTAgMjc4IiBmaWxsPSJub25lIiBzdHJva2U9IiMyQTJBMkEiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTI5MCAyNzggUTMwNSAyNjggMzI1IDI3NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkEyQTJBIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0yNTAgMzMwIFEyNzAgMzE4IDI5MCAzMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhBNUE0MCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8dGV4dCB4PSIyNzAiIHk9IjY4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ik1pY3Jvc29mdCBKaGVuZ0hlaSwgUGluZ0ZhbmcgSEssIE5vdG8gU2FucyBUQywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI0MiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzZCMkQ1QyI+5qWa546LPC90ZXh0Pgo8L3N2Zz4K",
+    jiedai: "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1NDAiIGhlaWdodD0iNzIwIiB2aWV3Qm94PSIwIDAgNTQwIDcyMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLmjqXlvoXkurrlk6EiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZzMiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI0Y0RUJEQSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNFNEQzQjQiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1NDAiIGhlaWdodD0iNzIwIiBmaWxsPSJ1cmwoI2JnMykiLz4KICA8cmVjdCB4PSI0MCIgeT0iNDAiIHdpZHRoPSI0NjAiIGhlaWdodD0iNjQwIiByeD0iMjgiIGZpbGw9IiNGRkZDRjciIHN0cm9rZT0iIzZCNTQyMCIgc3Ryb2tlLXdpZHRoPSI2Ii8+CiAgPGVsbGlwc2UgY3g9IjI3MCIgY3k9IjU2MCIgcng9IjE1MCIgcnk9IjI4IiBmaWxsPSIjREREMEI1IiBvcGFjaXR5PSIwLjg1Ii8+CiAgPHBhdGggZD0iTTE2NSA0MjUgUTI3MCAzODUgMzc1IDQyNSBMMzk1IDYyMCBRMjcwIDY1MCAxNDUgNjIwIFoiIGZpbGw9IiM2QjU0MjAiLz4KICA8cGF0aCBkPSJNMTkwIDQzNSBRMjcwIDQxMCAzNTAgNDM1IEwzNDUgNTU1IFEyNzAgNTcwIDE5NSA1NTUgWiIgZmlsbD0iIzhBNkQyRSIvPgogIDxyZWN0IHg9IjI0NSIgeT0iNDI1IiB3aWR0aD0iNTAiIGhlaWdodD0iNzAiIHJ4PSIxMCIgZmlsbD0iI0U4QzI3QSIvPgogIDxjaXJjbGUgY3g9IjI3MCIgY3k9IjI4NSIgcj0iOTAiIGZpbGw9IiNGM0QyQjMiLz4KICA8cGF0aCBkPSJNMTg4IDI0OCBRMjcwIDE2NSAzNTIgMjQ4IFEzMzIgMjEwIDI3MCAyMDUgUTIwOCAyMTAgMTg4IDI0OCBaIiBmaWxsPSIjMkEyQTJBIi8+CiAgPGVsbGlwc2UgY3g9IjI3MCIgY3k9IjIyOCIgcng9IjY4IiByeT0iMTgiIGZpbGw9IiM4QTZEMkUiLz4KICA8IS0tIHNtdWcgbG9vayAtLT4KICA8ZWxsaXBzZSBjeD0iMjM2IiBjeT0iMjg4IiByeD0iMTEiIHJ5PSIxMyIgZmlsbD0iIzJBMkEyQSIvPgogIDxlbGxpcHNlIGN4PSIzMDQiIGN5PSIyODgiIHJ4PSIxMSIgcnk9IjEzIiBmaWxsPSIjMkEyQTJBIi8+CiAgPHBhdGggZD0iTTI0OCAzMzAgUTI3MCAzNDUgMjkyIDMzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOEE1QTQwIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0yMTAgMjYwIEwyMzUgMjcwIiBzdHJva2U9IiMyQTJBMkEiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTMzMCAyNjAgTDMwNSAyNzAiIHN0cm9rZT0iIzJBMkEyQSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8dGV4dCB4PSIyNzAiIHk9IjY3NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ik1pY3Jvc29mdCBKaGVuZ0hlaSwgUGluZ0ZhbmcgSEssIE5vdG8gU2FucyBUQywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzZCNTQyMCI+5o6l5b6F5Lq65ZOhPC90ZXh0Pgo8L3N2Zz4K"
+  };
+
+  var chatAvatar = document.getElementById("chat-avatar");
+
+  function portraitSrc(char) {
+    return AVATARS[char];
+  }
+
+  function applyEmbeddedPortraits() {
+    var map = {
+      "pick-yanzi": "yanzi",
+      "pick-chu": "chu",
+      "pick-jiedai": "jiedai"
+    };
+    Object.keys(map).forEach(function (id) {
+      var img = document.querySelector("#" + id + " .pick-portrait");
+      if (img) img.src = AVATARS[map[id]];
+    });
+  }
+
+  var state = { char: null, turns: [] };
+
+  var viewPick = document.getElementById("view-pick");
+  var viewChat = document.getElementById("view-chat");
+  var viewVerify = document.getElementById("view-verify");
+  var chips = document.getElementById("chips");
+  var log = document.getElementById("log");
+  var chatWho = document.getElementById("chat-who");
+  var qInput = document.getElementById("q-input");
+  var afterTwo = document.getElementById("after-two");
+  var verifyList = document.getElementById("verify-list");
+  var helpBox = document.getElementById("help-box");
+
+  var btnMic = document.getElementById("btn-mic");
+  var voiceStatus = document.getElementById("voice-status");
+  var langYue = document.getElementById("lang-yue");
+  var langCmn = document.getElementById("lang-cmn");
+  var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var speechLang = "zh-HK";
+  var recognition = null;
+  var listening = false;
+  var speechBase = "";
+
+  function show(el) { el.classList.remove("hidden"); }
+  function hide(el) { el.classList.add("hidden"); }
+
+  function setVoiceStatus(text, kind) {
+    if (!voiceStatus) return;
+    voiceStatus.textContent = text;
+    voiceStatus.classList.toggle("listening", kind === "listening");
+  }
+
+  function setMicListening(on) {
+    listening = !!on;
+    if (!btnMic) return;
+    btnMic.classList.toggle("listening", listening);
+    btnMic.setAttribute("aria-pressed", listening ? "true" : "false");
+    btnMic.setAttribute("aria-label", listening ? "停止語音輸入" : "語音輸入");
+    var lab = btnMic.querySelector(".mic-label");
+    if (lab) lab.textContent = listening ? "停止" : "語音";
+  }
+
+  function stopListening() {
+    if (recognition) {
+      try { recognition.onend = null; recognition.stop(); } catch (err) {}
+      recognition = null;
+    }
+    if (listening) setMicListening(false);
+  }
+
+  function fillFromSpeech(transcript, isFinal) {
+    var t = String(transcript || "").trim();
+    var combined = speechBase ? (t ? speechBase + " " + t : speechBase) : t;
+    if (combined.length > 120) combined = combined.slice(0, 120);
+    qInput.value = combined;
+    if (isFinal) {
+      setVoiceStatus("已填入提問欄，請檢查或修改後，再按「提問」。", "");
+    }
+  }
+
+  function startListening() {
+    if (!SpeechRecognitionCtor || !btnMic || btnMic.disabled) return;
+    stopListening();
+    speechBase = String(qInput.value || "").replace(/\s+$/, "");
+    var rec = new SpeechRecognitionCtor();
+    recognition = rec;
+    rec.lang = speechLang;
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    rec.onstart = function () {
+      setMicListening(true);
+      setVoiceStatus("正在聽…說完後請檢查文字，再按「提問」。", "listening");
+    };
+    rec.onresult = function (ev) {
+      var parts = [];
+      var finalText = "";
+      var hasFinal = false;
+      for (var i = 0; i < ev.results.length; i++) {
+        var r = ev.results[i];
+        var piece = (r[0] && r[0].transcript) || "";
+        parts.push(piece);
+        if (r.isFinal) { hasFinal = true; finalText += piece; }
+      }
+      fillFromSpeech(parts.join(""), hasFinal);
+      if (hasFinal && finalText) speechBase = String(qInput.value || "").replace(/\s+$/, "");
+    };
+    rec.onerror = function () {
+      setMicListening(false);
+      setVoiceStatus("語音輸入暫時未能使用。請改打字提問，或檢查麥克風權限。", "");
+      recognition = null;
+    };
+    rec.onend = function () {
+      setMicListening(false);
+      recognition = null;
+      if (!String(qInput.value || "").trim()) {
+        setVoiceStatus("沒有聽到內容。可再按「語音」，或直接打字。", "");
+      }
+    };
+    try { rec.start(); } catch (err) {
+      setVoiceStatus("無法開始語音輸入。請改用打字。", "");
+      recognition = null;
+    }
+  }
+
+  function initVoiceInput() {
+    if (!btnMic) return;
+    if (!SpeechRecognitionCtor) {
+      btnMic.disabled = true;
+      setVoiceStatus("此瀏覽器不支援語音輸入。請用打字提問；人物回覆仍可嘗試「用廣東話收聽」。", "");
+      return;
+    }
+    btnMic.addEventListener("click", function () {
+      if (listening) stopListening();
+      else startListening();
+    });
+    function setLang(lang, btnOn, btnOff) {
+      speechLang = lang;
+      btnOn.setAttribute("aria-pressed", "true");
+      btnOff.setAttribute("aria-pressed", "false");
+      if (listening) {
+        stopListening();
+        startListening();
+      }
+    }
+    if (langYue && langCmn) {
+      langYue.addEventListener("click", function () { setLang("zh-HK", langYue, langCmn); });
+      langCmn.addEventListener("click", function () { setLang("zh-TW", langCmn, langYue); });
+    }
+  }
+
+  function setCharTheme() {
+    document.body.classList.remove("body-yanzi", "body-chu", "body-jiedai");
+    document.body.classList.add("body-" + state.char);
+    chatWho.textContent = E.NAMES[state.char];
+    chatWho.className = "who-tag " + state.char;
+    chatAvatar.src = portraitSrc(state.char);
+    chatAvatar.className = "chat-avatar " + state.char;
+    chatAvatar.alt = E.NAMES[state.char];
+  }
+
+  function renderChips() {
+    chips.innerHTML = "";
+    E.SUGGEST[state.char].forEach(function (q) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = q;
+      b.addEventListener("click", function () { ask(q); });
+      chips.appendChild(b);
+    });
+  }
+
+  var LISTEN_LABEL = "用廣東話收聽";
+  var STOP_LABEL = "停止收聽";
+  var ttsUtterance = null;
+  var ttsButton = null;
+
+  function preferCantoneseVoice(voices) {
+    var list = voices || [];
+    var scored = [];
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i];
+      var lang = String(v.lang || "").toLowerCase().replace(/_/g, "-");
+      var name = String(v.name || "").toLowerCase();
+      var score = 0;
+      if (lang === "zh-hk" || lang.indexOf("zh-hk") === 0) score = 100;
+      else if (name.indexOf("hong kong") !== -1 || name.indexOf("香港") !== -1) score = 90;
+      else if (lang.indexOf("yue") !== -1 || name.indexOf("yue") !== -1 || name.indexOf("cantonese") !== -1 || name.indexOf("廣東") !== -1 || name.indexOf("粤") !== -1 || name.indexOf("粵") !== -1) score = 80;
+      if (score) scored.push({ score: score, v: v });
+    }
+    scored.sort(function (a, b) { return b.score - a.score; });
+    return scored.length ? scored[0].v : null;
+  }
+
+  function resetListenButtons() {
+    var buttons = document.querySelectorAll(".btn-listen");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute("aria-pressed", "false");
+      buttons[i].textContent = LISTEN_LABEL;
+    }
+    ttsButton = null;
+    ttsUtterance = null;
+  }
+
+  function stopSpeaking() {
+    if (window.speechSynthesis) {
+      try { speechSynthesis.cancel(); } catch (err) {}
+    }
+    resetListenButtons();
+  }
+
+  function showListenMessage(btn, msg) {
+    var parent = btn.parentNode;
+    if (!parent) return;
+    var p = parent.querySelector(".listen-msg");
+    if (!p) {
+      p = document.createElement("p");
+      p.className = "listen-msg";
+      parent.appendChild(p);
+    }
+    p.textContent = msg;
+  }
+
+  function speakReply(text, btn) {
+    var raw = String(text || "").trim();
+    if (!raw) return;
+    if (!window.speechSynthesis) {
+      showListenMessage(btn, "此裝置或瀏覽器不支援朗讀。請改用可朗讀的 Chrome、Safari 或 Edge。");
+      return;
+    }
+    if (ttsButton === btn && (speechSynthesis.speaking || speechSynthesis.pending)) {
+      stopSpeaking();
+      return;
+    }
+    stopSpeaking();
+    var u = new SpeechSynthesisUtterance(raw);
+    u.lang = "zh-HK";
+    u.rate = 0.95;
+    var voice = preferCantoneseVoice(speechSynthesis.getVoices());
+    if (voice) u.voice = voice;
+    u.onend = function () {
+      if (ttsUtterance === u) resetListenButtons();
+    };
+    u.onerror = function () {
+      if (ttsUtterance === u) resetListenButtons();
+    };
+    ttsUtterance = u;
+    ttsButton = btn;
+    btn.setAttribute("aria-pressed", "true");
+    btn.textContent = STOP_LABEL;
+    try {
+      speechSynthesis.speak(u);
+    } catch (err) {
+      resetListenButtons();
+      showListenMessage(btn, "暫時無法朗讀，請稍後再試，或改用 Chrome、Safari 或 Edge。");
+    }
+  }
+
+  function makeListenButton(text) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn-listen no-print";
+    btn.textContent = LISTEN_LABEL;
+    btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-label", LISTEN_LABEL);
+    btn.addEventListener("click", function () {
+      speakReply(text, btn);
+    });
+    return btn;
+  }
+
+  if (window.speechSynthesis) {
+    speechSynthesis.getVoices();
+    if (typeof speechSynthesis.onvoiceschanged !== "undefined") {
+      speechSynthesis.addEventListener("voiceschanged", function () {
+        speechSynthesis.getVoices();
+      });
+    }
+  }
+
+  function appendBubble(role, name, text) {
+    var div = document.createElement("div");
+    div.className = "bubble " + role;
+    var body = document.createElement("div");
+    body.className = "bubble-body";
+    var meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = name;
+    var txt = document.createElement("div");
+    txt.className = "txt";
+    txt.textContent = text;
+    body.appendChild(meta);
+    body.appendChild(txt);
+    if (role === "yanzi" || role === "chu" || role === "jiedai") {
+      body.appendChild(makeListenButton(text));
+    }
+    div.appendChild(body);
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function startChat(char) {
+    stopListening();
+    stopSpeaking();
+    state.char = char;
+    state.turns = [];
+    log.innerHTML = "";
+    document.getElementById("group-concl").value = "";
+    setCharTheme();
+    renderChips();
+    hide(viewPick);
+    hide(viewVerify);
+    show(viewChat);
+    hide(afterTwo);
+    appendBubble(char, E.NAMES[char], E.OPENING[char]);
+    qInput.value = "";
+    qInput.focus();
+  }
+
+  function ask(question) {
+    stopListening();
+    stopSpeaking();
+    var q = String(question || qInput.value || "").trim();
+    if (!q) {
+      qInput.focus();
+      return;
+    }
+    var res = E.answer(state.char, q);
+    state.turns.push({ q: q, a: res.text, id: res.id, evidence: res.evidence || [] });
+    appendBubble("user", "同學", q);
+    appendBubble(state.char, E.NAMES[state.char], res.text);
+    qInput.value = "";
+    if (state.turns.length >= 2) show(afterTwo);
+  }
+
+  function renderVerify() {
+    verifyList.innerHTML = "";
+    if (!state.turns.length) {
+      var p = document.createElement("p");
+      p.className = "hint strong";
+      p.textContent = "請先回到對話，至少問一題，再來檢證。";
+      verifyList.appendChild(p);
+      return;
+    }
+    state.turns.forEach(function (t, i) {
+      var box = document.createElement("div");
+      box.className = "verify-block";
+      var qa = document.createElement("div");
+      qa.className = "qa";
+      var qdiv = document.createElement("div");
+      qdiv.className = "q";
+      qdiv.textContent = "第 " + (i + 1) + " 題： " + t.q;
+      var adiv = document.createElement("div");
+      adiv.className = "a";
+      var who = document.createElement("strong");
+      who.textContent = E.NAMES[state.char] + "的回覆：";
+      adiv.appendChild(who);
+      adiv.appendChild(document.createElement("br"));
+      var replyTxt = document.createElement("span");
+      replyTxt.textContent = t.a;
+      adiv.appendChild(replyTxt);
+      if (state.char === "yanzi" || state.char === "chu" || state.char === "jiedai") {
+        adiv.appendChild(makeListenButton(t.a));
+      }
+      qa.appendChild(qdiv);
+      qa.appendChild(adiv);
+      box.appendChild(qa);
+      box.insertAdjacentHTML("beforeend",
+        "<fieldset class='choice'><legend>這段說話符合課文嗎？</legend>" +
+        "<div class='opts'>" +
+        radio(i, "fit", "符合", "ok") +
+        radio(i, "fit", "不完全符合", "part") +
+        radio(i, "fit", "不符合", "no") +
+        "</div></fieldset>" +
+        "<fieldset class='choice'><legend>相關證據屬於（可多選）：</legend>" +
+        "<div class='opts'>" +
+        check(i, "言語") + check(i, "行為") + check(i, "心理") +
+        "</div></fieldset>" +
+        "<label for='ev-" + i + "'><strong>我們找到的課文證據</strong>（請寫出對白或舞台指示）</label>" +
+        "<textarea class='note' id='ev-" + i + "' placeholder='例如：第一幕，晏子神色自若，指着小門說這是狗洞／狗門。'></textarea>");
+      verifyList.appendChild(box);
+    });
+  }
+
+  function radio(i, name, label, val) {
+    var id = name + "-" + i + "-" + val;
+    return "<label for='" + id + "'><input type='radio' name='" + name + "-" + i + "' id='" + id + "' value='" + val + "'> " + label + "</label>";
+  }
+  function check(i, label) {
+    var id = "evtype-" + i + "-" + label;
+    return "<label for='" + id + "'><input type='checkbox' id='" + id + "' value='" + label + "'> " + label + "</label>";
+  }
+
+  document.getElementById("pick-yanzi").addEventListener("click", function () { startChat("yanzi"); });
+  document.getElementById("pick-chu").addEventListener("click", function () { startChat("chu"); });
+  document.getElementById("pick-jiedai").addEventListener("click", function () { startChat("jiedai"); });
+  document.getElementById("btn-switch").addEventListener("click", function () {
+    stopListening();
+    stopSpeaking();
+    hide(viewChat);
+    hide(viewVerify);
+    show(viewPick);
+  });
+  document.getElementById("ask-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    ask();
+  });
+  qInput.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter" && !ev.shiftKey) {
+      ev.preventDefault();
+      ask();
+    }
+  });
+  document.getElementById("btn-verify").addEventListener("click", function () {
+    stopListening();
+    stopSpeaking();
+    hide(viewChat);
+    show(viewVerify);
+    renderVerify();
+    window.scrollTo(0, 0);
+  });
+  document.getElementById("btn-back").addEventListener("click", function () {
+    hide(viewVerify);
+    show(viewChat);
+  });
+  document.getElementById("btn-home").addEventListener("click", function () {
+    stopListening();
+    stopSpeaking();
+    state.char = null;
+    state.turns = [];
+    hide(viewChat);
+    hide(viewVerify);
+    show(viewPick);
+    document.getElementById("group-concl").value = "";
+  });
+  document.getElementById("btn-reset-chat").addEventListener("click", function () {
+    if (!state.char) return;
+    startChat(state.char);
+  });
+  document.getElementById("btn-print").addEventListener("click", function () { window.print(); });
+  document.getElementById("btn-help").addEventListener("click", function () {
+    helpBox.open = !helpBox.open;
+    document.getElementById("btn-help").setAttribute("aria-expanded", helpBox.open ? "true" : "false");
+  });
+  applyEmbeddedPortraits();
+  initVoiceInput();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="720" viewBox="0 0 540 720" role="img" aria-label="楚王">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F3E2EC"/>
+      <stop offset="100%" stop-color="#E2C5D4"/>
+    </linearGradient>
+  </defs>
+  <rect width="540" height="720" fill="url(#bg2)"/>
+  <rect x="40" y="40" width="460" height="640" rx="28" fill="#FFFCF7" stroke="#6B2D5C" stroke-width="6"/>
+  <ellipse cx="270" cy="560" rx="160" ry="30" fill="#E0C5D4" opacity="0.85"/>
+  <path d="M150 420 Q270 360 390 420 L410 625 Q270 660 130 625 Z" fill="#6B2D5C"/>
+  <path d="M175 430 Q270 390 365 430 L360 560 Q270 580 180 560 Z" fill="#8A3F74"/>
+  <rect x="240" y="410" width="60" height="80" rx="12" fill="#E8C27A"/>
+  <!-- crown -->
+  <path d="M175 210 L200 150 L240 195 L270 130 L300 195 L340 150 L365 210 Z" fill="#C9A227" stroke="#7A5A10" stroke-width="4"/>
+  <circle cx="270" cy="155" r="10" fill="#F6E7A1"/>
+  <circle cx="270" cy="280" r="95" fill="#F3D2B3"/>
+  <path d="M185 245 Q270 175 355 245 Q335 210 270 205 Q205 210 185 245 Z" fill="#2A2A2A"/>
+  <!-- arrogant glance -->
+  <path d="M215 275 Q235 268 250 278" fill="none" stroke="#2A2A2A" stroke-width="6" stroke-linecap="round"/>
+  <path d="M290 278 Q305 268 325 275" fill="none" stroke="#2A2A2A" stroke-width="6" stroke-linecap="round"/>
+  <path d="M250 330 Q270 318 290 330" fill="none" stroke="#8A5A40" stroke-width="5" stroke-linecap="round"/>
+  <text x="270" y="680" text-anchor="middle" font-family="Microsoft JhengHei, PingFang HK, Noto Sans TC, sans-serif" font-size="42" font-weight="700" fill="#6B2D5C">楚王</text>
+</svg>
