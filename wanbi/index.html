@@ -310,6 +310,48 @@
     }
     .bubble.user .bubble-avatar { display: none; }
     .bubble-body { min-width: 0; flex: 1; }
+
+    .btn-listen {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 8px 18px;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.3;
+      border-radius: 12px;
+      border: 2px solid var(--lin);
+      background: #fff;
+      color: var(--lin);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .bubble.qin .btn-listen {
+      border-color: var(--qin);
+      color: var(--qin);
+    }
+    .btn-listen:hover { background: var(--lin-soft); }
+    .bubble.qin .btn-listen:hover { background: var(--qin-soft); }
+    .btn-listen[aria-pressed="true"] {
+      background: var(--lin);
+      color: #fff;
+    }
+    .bubble.qin .btn-listen[aria-pressed="true"] {
+      background: var(--qin);
+      color: #fff;
+    }
+    .listen-msg {
+      margin: 6px 0 0;
+      font-size: 16px;
+      color: var(--warn);
+      font-weight: 700;
+    }
+    @media print {
+      .btn-listen, .listen-msg { display: none !important; }
+    }
     @media (max-width: 640px) {
       .pick-portrait { max-height: 220px; }
       .chat-avatar { width: 44px; height: 44px; }
@@ -1286,23 +1328,139 @@
     });
   }
 
+
+  var LISTEN_LABEL = "用廣東話收聽";
+  var STOP_LABEL = "停止收聽";
+  var ttsUtterance = null;
+  var ttsButton = null;
+
+  function preferCantoneseVoice(voices) {
+    var list = voices || [];
+    var scored = [];
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i];
+      var lang = String(v.lang || "").toLowerCase().replace(/_/g, "-");
+      var name = String(v.name || "").toLowerCase();
+      var score = 0;
+      if (lang === "zh-hk" || lang.indexOf("zh-hk") === 0) score = 100;
+      else if (name.indexOf("hong kong") !== -1 || name.indexOf("香港") !== -1) score = 90;
+      else if (lang.indexOf("yue") !== -1 || name.indexOf("yue") !== -1 || name.indexOf("cantonese") !== -1 || name.indexOf("廣東") !== -1 || name.indexOf("粤") !== -1 || name.indexOf("粵") !== -1) score = 80;
+      if (score) scored.push({ score: score, v: v });
+    }
+    scored.sort(function (a, b) { return b.score - a.score; });
+    return scored.length ? scored[0].v : null;
+  }
+
+  function resetListenButtons() {
+    var buttons = document.querySelectorAll(".btn-listen");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute("aria-pressed", "false");
+      buttons[i].textContent = LISTEN_LABEL;
+    }
+    ttsButton = null;
+    ttsUtterance = null;
+  }
+
+  function stopSpeaking() {
+    if (window.speechSynthesis) {
+      try { speechSynthesis.cancel(); } catch (err) {}
+    }
+    resetListenButtons();
+  }
+
+  function showListenMessage(btn, msg) {
+    var parent = btn.parentNode;
+    if (!parent) return;
+    var p = parent.querySelector(".listen-msg");
+    if (!p) {
+      p = document.createElement("p");
+      p.className = "listen-msg";
+      parent.appendChild(p);
+    }
+    p.textContent = msg;
+  }
+
+  function speakReply(text, btn) {
+    var raw = String(text || "").trim();
+    if (!raw) return;
+    if (!window.speechSynthesis) {
+      showListenMessage(btn, "此裝置或瀏覽器不支援朗讀。請改用可朗讀的 Chrome、Safari 或 Edge。");
+      return;
+    }
+    if (ttsButton === btn && (speechSynthesis.speaking || speechSynthesis.pending)) {
+      stopSpeaking();
+      return;
+    }
+    stopSpeaking();
+    var u = new SpeechSynthesisUtterance(raw);
+    u.lang = "zh-HK";
+    u.rate = 0.95;
+    var voice = preferCantoneseVoice(speechSynthesis.getVoices());
+    if (voice) u.voice = voice;
+    u.onend = function () {
+      if (ttsUtterance === u) resetListenButtons();
+    };
+    u.onerror = function () {
+      if (ttsUtterance === u) resetListenButtons();
+    };
+    ttsUtterance = u;
+    ttsButton = btn;
+    btn.setAttribute("aria-pressed", "true");
+    btn.textContent = STOP_LABEL;
+    try {
+      speechSynthesis.speak(u);
+    } catch (err) {
+      resetListenButtons();
+      showListenMessage(btn, "暫時無法朗讀，請稍後再試，或改用 Chrome、Safari 或 Edge。");
+    }
+  }
+
+  function makeListenButton(text) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn-listen no-print";
+    btn.textContent = LISTEN_LABEL;
+    btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-label", LISTEN_LABEL);
+    btn.addEventListener("click", function () {
+      speakReply(text, btn);
+    });
+    return btn;
+  }
+
+  if (window.speechSynthesis) {
+    speechSynthesis.getVoices();
+    if (typeof speechSynthesis.onvoiceschanged !== "undefined") {
+      speechSynthesis.addEventListener("voiceschanged", function () {
+        speechSynthesis.getVoices();
+      });
+    }
+  }
+
   function appendBubble(role, name, text) {
     var div = document.createElement("div");
     div.className = "bubble " + role;
+    var body = document.createElement("div");
+    body.className = "bubble-body";
     var meta = document.createElement("div");
     meta.className = "meta";
     meta.textContent = name;
     var txt = document.createElement("div");
     txt.className = "txt";
     txt.textContent = text;
-    div.appendChild(meta);
-    div.appendChild(txt);
+    body.appendChild(meta);
+    body.appendChild(txt);
+    if (role === "lin" || role === "qin") {
+      body.appendChild(makeListenButton(text));
+    }
+    div.appendChild(body);
     log.appendChild(div);
     log.scrollTop = log.scrollHeight;
   }
 
   function startChat(char) {
     stopListening();
+    stopSpeaking();
     state.char = char;
     state.turns = [];
     log.innerHTML = "";
@@ -1320,6 +1478,7 @@
 
   function ask(question) {
     stopListening();
+    stopSpeaking();
     var q = String(question || qInput.value || "").trim();
     if (!q) {
       qInput.focus();
@@ -1345,9 +1504,27 @@
     state.turns.forEach(function (t, i) {
       var box = document.createElement("div");
       box.className = "verify-block";
-      box.innerHTML =
-        "<div class='qa'><div class='q'>第 " + (i + 1) + " 題： " + escapeHtml(t.q) + "</div>" +
-        "<div class='a'><strong>" + E.NAMES[state.char] + "的回覆：</strong><br>" + escapeHtml(t.a) + "</div></div>" +
+      var qa = document.createElement("div");
+      qa.className = "qa";
+      var qdiv = document.createElement("div");
+      qdiv.className = "q";
+      qdiv.textContent = "第 " + (i + 1) + " 題： " + t.q;
+      var adiv = document.createElement("div");
+      adiv.className = "a";
+      var who = document.createElement("strong");
+      who.textContent = E.NAMES[state.char] + "的回覆：";
+      adiv.appendChild(who);
+      adiv.appendChild(document.createElement("br"));
+      var replyTxt = document.createElement("span");
+      replyTxt.textContent = t.a;
+      adiv.appendChild(replyTxt);
+      if (state.char === "lin" || state.char === "qin") {
+        adiv.appendChild(makeListenButton(t.a));
+      }
+      qa.appendChild(qdiv);
+      qa.appendChild(adiv);
+      box.appendChild(qa);
+      box.insertAdjacentHTML("beforeend",
         "<fieldset class='choice'><legend>這段說話符合課文嗎？</legend>" +
         "<div class='opts'>" +
         radio(i, "fit", "符合", "ok") +
@@ -1359,7 +1536,7 @@
         check(i, "言語") + check(i, "行為") + check(i, "心理") +
         "</div></fieldset>" +
         "<label for='ev-" + i + "'><strong>我們找到的課文證據</strong>（請寫出對白或舞台指示）</label>" +
-        "<textarea class='note' id='ev-" + i + "' placeholder='例如：第一幕，藺相如「舉起璧玉，作勢要撞向柱子」，厲聲地說「璧在人在，璧亡人亡」。'></textarea>";
+        "<textarea class='note' id='ev-" + i + "' placeholder='例如：第一幕，藺相如「舉起璧玉，作勢要撞向柱子」，厲聲地說「璧在人在，璧亡人亡」。'></textarea>");
       verifyList.appendChild(box);
     });
   }
@@ -1382,6 +1559,7 @@
   document.getElementById("pick-qin").addEventListener("click", function () { startChat("qin"); });
   document.getElementById("btn-switch").addEventListener("click", function () {
     stopListening();
+    stopSpeaking();
     hide(viewChat);
     hide(viewVerify);
     show(viewPick);
@@ -1398,6 +1576,7 @@
   });
   document.getElementById("btn-verify").addEventListener("click", function () {
     stopListening();
+    stopSpeaking();
     hide(viewChat);
     show(viewVerify);
     renderVerify();
@@ -1409,6 +1588,7 @@
   });
   document.getElementById("btn-home").addEventListener("click", function () {
     stopListening();
+    stopSpeaking();
     state.char = null;
     state.turns = [];
     hide(viewChat);
