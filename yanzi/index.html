@@ -164,6 +164,7 @@
     .bubble.chu .btn-listen[aria-pressed="true"] { background: var(--chu); border-color: var(--chu); color: #fff; }
     .bubble.jiedai .btn-listen[aria-pressed="true"] { background: var(--jiedai); border-color: var(--jiedai); color: #fff; }
     .listen-msg { margin: 6px 0 0; font-size: 16px; color: var(--warn); font-weight: 700; }
+    .listen-tip { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
     .composer { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 12px; flex-wrap: wrap; }
     .composer textarea {
       flex: 1; font-family: inherit; font-size: 18px; padding: 12px;
@@ -225,7 +226,7 @@
     }
     footer.fine { margin-top: 16px; color: var(--muted); font-size: 14px; }
     @media print {
-      .no-print, .btn-listen, .listen-msg, .voice-bar, .composer, .chips, #btn-switch { display: none !important; }
+      .no-print, .btn-listen, .listen-msg, .listen-tip, .voice-bar, .composer, .chips, #btn-switch { display: none !important; }
       .panel.hidden { display: block !important; }
       .log { max-height: none; overflow: visible; }
     }
@@ -292,6 +293,7 @@
       <p class="hint" id="suggest-label">建議問題（可直接點選）：</p>
       <div class="chips" id="chips"></div>
       <div class="log" id="log" aria-live="polite"></div>
+      <p class="listen-tip no-print">收聽需裝置已安裝香港粵語聲線，否則無法用廣東話朗讀。</p>
       <p class="hint hidden" id="after-two">已經問了兩題，可以按「進入檢證」，用課文核對剛才的說話。若還想再問一題，也可以。</p>
       <form class="composer" id="ask-form">
         <label class="hidden" for="q-input">輸入問題</label>
@@ -1042,22 +1044,91 @@
   var STOP_LABEL = "停止收聽";
   var ttsUtterance = null;
   var ttsButton = null;
+  var ttsSeq = 0;
 
+  var NO_CANTO_MSG = "此裝置找不到香港粵語（廣東話）聲線。為免讀成普通話，今次不會朗讀。" +
+    "請在裝置安裝「粵語（香港）」聲線後再按「用廣東話收聽」：" +
+    "iPhone／iPad：設定 → 輔助使用 → 朗讀內容 → 聲音 → 中文 → 粵語（香港），下載「善怡」（Sin-Ji）；" +
+    "Android：設定 → 文字轉語音輸出 → 安裝語音資料 → 粵語（香港）；" +
+    "Windows：設定 → 時間與語言 → 語音 → 新增語音 → 中文（香港特別行政區）。" +
+    "電腦亦可用 Chrome 或 Edge 開啟本頁再試。遊戲其他部分照常使用。";
+
+  function normVoiceText(s) {
+    return String(s || "").toLowerCase().replace(/_/g, "-");
+  }
+
+  // 聲線名稱明確表示粵語／香港
+  function hasCantoneseName(text) {
+    return /cantonese|hong ?kong|香港|粵語|粤语|粵语|粤語|廣東話|广东话|sin-? ?ji/.test(text) ||
+      /(^|[^a-z])yue([^a-z]|$)/.test(text);
+  }
+
+  // 語言代碼明確是粵語／香港：zh-HK、zh-HK-x-…、yue、yue-HK、yue-CN、zh-yue
+  function hasCantoneseLang(lang) {
+    return /^zh-hk(-|$)/.test(lang) || /(^|-)yue(-|$)/.test(lang);
+  }
+
+  // 明確是普通話的聲線（Apple Mei-Jia 是台灣國語，Ting-Ting 等是普通話）
+  function hasMandarinMark(lang, text) {
+    if (/^(zh-cn|zh-tw|zh-sg|zh-mo|cmn)(-|$)/.test(lang)) return true;
+    return /mandarin|putonghua|普通话|普通話|國語|国语|ting-? ?ting|tian-? ?tian|xiao-? ?xiao|mei-? ?jia|li-? ?mu|yu-? ?shu/.test(text);
+  }
+
+  // 只回傳明確的粵語聲線；找不到就回傳 null，絕不改用普通話聲線
   function preferCantoneseVoice(voices) {
     var list = voices || [];
-    var scored = [];
+    var best = null;
+    var bestScore = 0;
     for (var i = 0; i < list.length; i++) {
       var v = list[i];
-      var lang = String(v.lang || "").toLowerCase().replace(/_/g, "-");
-      var name = String(v.name || "").toLowerCase();
-      var score = 0;
-      if (lang === "zh-hk" || lang.indexOf("zh-hk") === 0) score = 100;
-      else if (name.indexOf("hong kong") !== -1 || name.indexOf("香港") !== -1) score = 90;
-      else if (lang.indexOf("yue") !== -1 || name.indexOf("yue") !== -1 || name.indexOf("cantonese") !== -1 || name.indexOf("廣東") !== -1 || name.indexOf("粤") !== -1 || name.indexOf("粵") !== -1) score = 80;
-      if (score) scored.push({ score: score, v: v });
+      if (!v) continue;
+      var lang = normVoiceText(v.lang);
+      var uri = normVoiceText(v.voiceURI);
+      var text = normVoiceText(v.name) + " " + uri;
+      var nameCanto = hasCantoneseName(text);
+      // 有些瀏覽器把語言代碼放在 voiceURI，例如 com.apple.voice.compact.zh-HK.Sin-Ji
+      var langCanto = hasCantoneseLang(lang) || /(^|[^a-z])(zh-hk|yue)(-|$|[^a-z])/.test(uri);
+      if (!nameCanto && !langCanto) continue;
+      if (hasMandarinMark(lang, text) && !nameCanto) continue;
+      var score = 10;
+      if (/^zh-hk(-|$)/.test(lang)) score += 100;
+      else if (langCanto) score += 60;
+      if (nameCanto) score += 40;
+      if (v.localService) score += 5;
+      if (score > bestScore) {
+        bestScore = score;
+        best = v;
+      }
     }
-    scored.sort(function (a, b) { return b.score - a.score; });
-    return scored.length ? scored[0].v : null;
+    return best;
+  }
+
+  function readVoices() {
+    if (!window.speechSynthesis) return [];
+    try { return speechSynthesis.getVoices() || []; } catch (err) { return []; }
+  }
+
+  // 聲線清單未載入（空白）時，等 voiceschanged 一次，最多約 500 毫秒
+  function waitForVoices(timeoutMs, cb) {
+    var voices = readVoices();
+    if (voices.length || !window.speechSynthesis) {
+      cb(voices);
+      return;
+    }
+    var done = false;
+    var timer = null;
+    function finish() {
+      if (done) return;
+      done = true;
+      if (timer) clearTimeout(timer);
+      try { speechSynthesis.removeEventListener("voiceschanged", onChanged); } catch (err) {}
+      cb(readVoices());
+    }
+    function onChanged() {
+      if (readVoices().length) finish();
+    }
+    try { speechSynthesis.addEventListener("voiceschanged", onChanged); } catch (err) {}
+    timer = setTimeout(finish, timeoutMs);
   }
 
   function resetListenButtons() {
@@ -1071,6 +1142,7 @@
   }
 
   function stopSpeaking() {
+    ttsSeq++;
     if (window.speechSynthesis) {
       try { speechSynthesis.cancel(); } catch (err) {}
     }
@@ -1084,33 +1156,33 @@
     if (!p) {
       p = document.createElement("p");
       p.className = "listen-msg";
+      p.setAttribute("role", "status");
       parent.appendChild(p);
     }
     p.textContent = msg;
   }
 
-  function speakReply(text, btn) {
-    var raw = String(text || "").trim();
-    if (!raw) return;
-    if (!window.speechSynthesis) {
-      showListenMessage(btn, "此裝置或瀏覽器不支援朗讀。請改用可朗讀的 Chrome、Safari 或 Edge。");
-      return;
-    }
-    if (ttsButton === btn && (speechSynthesis.speaking || speechSynthesis.pending)) {
-      stopSpeaking();
-      return;
-    }
-    stopSpeaking();
+  function clearListenMessage(btn) {
+    var parent = btn.parentNode;
+    if (!parent) return;
+    var p = parent.querySelector(".listen-msg");
+    if (p) p.textContent = "";
+  }
+
+  function speakWithVoice(raw, btn, voice) {
     var u = new SpeechSynthesisUtterance(raw);
-    u.lang = "zh-HK";
+    u.voice = voice;
+    var vlang = String(voice.lang || "").trim();
+    u.lang = hasCantoneseLang(normVoiceText(vlang)) ? vlang : "zh-HK";
     u.rate = 0.95;
-    var voice = preferCantoneseVoice(speechSynthesis.getVoices());
-    if (voice) u.voice = voice;
     u.onend = function () {
       if (ttsUtterance === u) resetListenButtons();
     };
     u.onerror = function () {
-      if (ttsUtterance === u) resetListenButtons();
+      if (ttsUtterance === u) {
+        resetListenButtons();
+        showListenMessage(btn, "暫時無法朗讀，請再按一次「用廣東話收聽」試試。");
+      }
     };
     ttsUtterance = u;
     ttsButton = btn;
@@ -1122,6 +1194,38 @@
       resetListenButtons();
       showListenMessage(btn, "暫時無法朗讀，請稍後再試，或改用 Chrome、Safari 或 Edge。");
     }
+  }
+
+  function speakReply(text, btn) {
+    var raw = String(text || "").trim();
+    if (!raw) return;
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+      showListenMessage(btn, "此裝置或瀏覽器不支援朗讀。請改用可朗讀的 Chrome、Safari 或 Edge。");
+      return;
+    }
+    if (ttsButton === btn && (speechSynthesis.speaking || speechSynthesis.pending)) {
+      stopSpeaking();
+      return;
+    }
+    stopSpeaking();
+    clearListenMessage(btn);
+    var seq = ttsSeq;
+    var voices = readVoices();
+    var voice = preferCantoneseVoice(voices);
+    if (voice) {
+      speakWithVoice(raw, btn, voice);
+      return;
+    }
+    if (voices.length) {
+      showListenMessage(btn, NO_CANTO_MSG);
+      return;
+    }
+    waitForVoices(500, function (later) {
+      if (seq !== ttsSeq) return;
+      var v = preferCantoneseVoice(later);
+      if (v) speakWithVoice(raw, btn, v);
+      else showListenMessage(btn, NO_CANTO_MSG);
+    });
   }
 
   function makeListenButton(text) {
@@ -1138,12 +1242,12 @@
   }
 
   if (window.speechSynthesis) {
-    speechSynthesis.getVoices();
-    if (typeof speechSynthesis.onvoiceschanged !== "undefined") {
+    readVoices();
+    try {
       speechSynthesis.addEventListener("voiceschanged", function () {
-        speechSynthesis.getVoices();
+        readVoices();
       });
-    }
+    } catch (err) {}
   }
 
   function appendBubble(role, name, text) {
